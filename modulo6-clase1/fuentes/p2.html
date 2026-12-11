@@ -1,0 +1,172 @@
+
+<!-- =============================================== PARTE 4 -->
+<section class="slide divider">
+  <div class="big" aria-hidden="true">04</div>
+  <div class="kick">Parte 4</div>
+  <h1>El perceptrón multicapa y cómo aprende</h1>
+  <p class="mins">Las capas, cómo se arma una red según lo que se predice y cómo corrige sus pesos · 20 minutos</p>
+</section>
+
+<section class="slide" data-hook="redDibujo" data-steps="3">
+  <div class="wrap">
+    <div class="kicker">De una neurona a una red</div>
+    <div class="pasos"><span class="pasos-txt">Paso 0 de 3</span><i></i><i></i><i></i></div>
+    <h2>Un perceptrón multicapa son neuronas organizadas en capas</h2>
+    <div class="g2 grow" style="grid-template-columns:1040px 1fr;gap:50px;align-items:center">
+      <div id="rdHost"></div>
+      <div class="caps side angosta" style="height:540px">
+        <p class="c0">A una neurona artificial sola se le llamó <strong>perceptrón</strong>. Al organizar muchas en capas se obtiene el <strong>perceptrón multicapa</strong> (MLP): la red neuronal básica.<br><br>La <strong>capa de entrada</strong> no hace cuentas: son los valores de una fila, una entrada por columna.</p>
+        <p class="c1">Las <strong>capas ocultas</strong> tienen las neuronas con función de activación. Cada neurona recibe todas las salidas de la capa anterior, con un peso por conexión: por eso se llaman capas <strong>densas</strong>.<br><br>Se llaman ocultas porque sus resultados son pasos intermedios.</p>
+        <p class="c2">La <strong>capa de salida</strong> combina los resultados de la última capa oculta y entrega la predicción.<br><br>Es un número, o una probabilidad cuando se clasifica.</p>
+        <p class="c3">Esta red tiene <strong>13 parámetros</strong>: 6 pesos y 3 sesgos en la capa oculta, y 3 pesos y 1 sesgo en la salida.<br><br>Una red con varias capas ocultas se llama <strong>profunda</strong>. De ahí viene el nombre <em>deep learning</em>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="decisiones" data-steps="4">
+  <div class="wrap">
+    <div class="kicker">Cómo se arma una red · las decisiones</div>
+    <div class="pasos"><span class="pasos-txt">Paso 0 de 4</span><i></i><i></i><i></i><i></i></div>
+    <h2>Armar un perceptrón multicapa son tres decisiones</h2>
+    <div class="g2 grow" style="grid-template-columns:1040px 1fr;gap:50px;align-items:center">
+      <div id="deHost"></div>
+      <div class="caps side angosta" style="height:540px">
+        <p class="c0">Los pesos y los sesgos los aprende la red.<br><br>La persona decide la <strong>arquitectura</strong>: cuántas capas, cuántas neuronas y qué función de activación.</p>
+        <p class="c1"><strong>1 · La capa de entrada.</strong> Una entrada por cada columna que se usa para predecir.<br><br>Las columnas se estandarizan: con escalas muy distintas, la red aprende mal.</p>
+        <p class="c2"><strong>2 · Las capas ocultas.</strong> Se empieza con una o dos capas, de 8 a 64 neuronas cada una, con ReLU.<br><br>Más neuronas siguen relaciones más complejas, y también pueden memorizar los datos.</p>
+        <p class="c3"><strong>3 · La capa de salida.</strong> Depende de lo que se predice: un número, sí o no, o una de varias clases.<br><br>La vemos en las láminas siguientes.</p>
+        <p class="c4"><strong>Criterio humano.</strong> No hay una fórmula para el número de neuronas.<br><br>Se empieza con una red pequeña y se agranda solo si predice mejor con datos que no usó para aprender.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="salidaCapa" data-steps="3">
+  <div class="wrap">
+    <div class="kicker">Cómo se arma una red · la capa de salida</div>
+    <div class="pasos"><span class="pasos-txt">Paso 0 de 3</span><i></i><i></i><i></i></div>
+    <h2>La capa de salida cambia según lo que se predice</h2>
+    <div class="g2 grow" style="grid-template-columns:1040px 1fr;gap:50px;align-items:center">
+      <div id="scHost"></div>
+      <div class="caps side angosta" style="height:540px">
+        <p class="c0">Las capas ocultas se arman igual en los tres casos.<br><br>Lo que cambia es la <strong>capa de salida</strong>: cuántas neuronas tiene y qué función de activación usa. Depende de lo que se quiere predecir.</p>
+        <p class="c1"><strong>Un número</strong> (regresión): el caudal de un pozo, el precio de una casa, la temperatura de un equipo.<br><br>Una neurona <strong>sin función de activación</strong>. Entrega la suma ponderada tal cual, porque la respuesta puede ser cualquier número.</p>
+        <p class="c2"><strong>Sí o no</strong> (clasificación binaria): ¿fallará la bomba?, ¿la paciente tiene diabetes?<br><br>Una neurona con <strong>sigmoide</strong>, que lleva la suma a un valor entre 0 y 1. Se lee como la probabilidad del «sí».</p>
+        <p class="c3"><strong>Una de varias clases</strong>: el tipo de roca, el tipo de falla.<br><br>Una neurona por clase, con <strong>softmax</strong>: convierte las sumas en probabilidades que suman 1. La red elige la clase con la mayor.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="perdidaMse">
+  <div class="wrap">
+    <div class="kicker">Cómo se mide el error · al predecir un número</div>
+    <h2>La función de pérdida resume el error en un número</h2>
+    <div class="g2 grow" style="grid-template-columns:960px 1fr;gap:52px;align-items:start">
+      <div>
+        <div id="pmBtns" class="btns" style="margin-bottom:12px"></div>
+        <table class="t vivo" id="pmTabla" style="margin-top:0"></table>
+        <div id="pmHost" style="margin-top:18px"></div>
+      </div>
+      <div>
+        <p class="xs" style="margin-top:6px">La <strong>función de pérdida</strong> (<em>loss</em>) resume en un solo número qué tan lejos quedaron las predicciones de las respuestas reales. Es el número que la red trata de bajar cuando corrige sus pesos.</p>
+        <p class="xs">Al predecir un número se usa el <strong>error cuadrático medio</strong>, <code>'mse'</code> en Keras: la diferencia de cada fila se eleva al cuadrado, y se saca el promedio.</p>
+        <p class="xs"><strong>Por qué al cuadrado.</strong> Un error de +20 y otro de −20 no se cancelan, y un error grande pesa mucho más que varios pequeños.</p>
+        <div class="note" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0" id="pmTxt"></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="entropia">
+  <div class="wrap">
+    <div class="kicker">Cómo se mide el error · al clasificar</div>
+    <h2>La entropía cruzada castiga estar seguro y fallar</h2>
+    <div class="g2 grow" style="grid-template-columns:840px 1fr;gap:52px;align-items:start">
+      <div id="ecHost"></div>
+      <div>
+        <p class="xs" style="margin-top:6px">Al clasificar, la pérdida de cada fila depende de <strong>cuánta probabilidad le dio la red a la respuesta correcta</strong>. Esa medida se llama <strong>entropía cruzada</strong>.</p>
+        <div class="corte-ctl" style="margin-top:6px"><span class="sm" style="margin:0;min-width:210px">Probabilidad</span><input type="range" id="ecR" min="0.01" max="0.99" step="0.01" value="0.9"></div>
+        <p class="sm" style="margin:4px 0 8px">Le dio <b id="ecP">90&nbsp;%</b> a la respuesta correcta · pérdida <b id="ecL" style="color:var(--udla)">0,11</b></p>
+        <p class="xs" id="ecE" style="min-height:84px"></p>
+        <p class="xs"><strong>Ejemplo.</strong> Una bomba sí falló. Si la red había dicho 90&nbsp;% de probabilidad de falla, la pérdida es <strong data-v="l90"></strong>. Si había dicho 10&nbsp;%, es <strong data-v="l10"></strong>: unas <span data-v="veces"></span> veces más.</p>
+        <div class="note" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0">En Keras: <code>'binary_crossentropy'</code> para sí o no y <code>'sparse_categorical_crossentropy'</code> para varias clases. La idea es la misma.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="wrap">
+    <div class="kicker">Cómo se arma una red · resumen para consultar</div>
+    <h2>Resumen: la salida y la pérdida según la tarea</h2>
+    <table class="t apretada" style="margin-top:6px;width:1700px;table-layout:fixed"><colgroup><col style="width:290px"><col style="width:400px"><col style="width:400px"><col></colgroup>
+      <tr><th>Qué se predice</th><th>Ejemplos</th><th>Capa de salida</th><th>Función de pérdida en Keras</th></tr>
+      <tr><td><strong>Un número</strong><br>regresión</td><td>El caudal de un pozo, el precio de una casa</td><td>1 neurona, sin función de activación</td><td><code>'mse'</code>: el error cuadrático medio</td></tr>
+      <tr><td><strong>Sí o no</strong><br>clasificación binaria</td><td>¿Fallará la bomba? ¿La paciente tiene diabetes?</td><td>1 neurona con sigmoide: entrega una probabilidad</td><td><code>'binary_crossentropy'</code>: la entropía cruzada para dos clases</td></tr>
+      <tr><td><strong>Una de varias clases</strong></td><td>El tipo de roca, el tipo de falla</td><td>Una neurona por clase, con softmax</td><td><code>'sparse_categorical_crossentropy'</code></td></tr>
+    </table>
+    <div class="g2" style="gap:44px;margin-top:24px;align-items:start">
+      <p class="xs" style="margin:0">En Keras, la capa de salida es la última línea de la red y la pérdida se indica al compilar. Las dos se escriben en la parte 5, con una tabla donde la respuesta es sí o no.</p>
+      <div class="note" style="margin:0;padding:16px 28px"><p class="xs" style="margin:0"><strong>Un error frecuente.</strong> Usar una salida o una pérdida que no corresponde a la tarea. El código corre sin avisar, y la red aprende mal. Es lo primero que se revisa.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="ciclo" data-steps="4">
+  <div class="wrap">
+    <div class="kicker">Entrenar una red</div>
+    <div class="pasos"><span class="pasos-txt">Paso 0 de 4</span><i></i><i></i><i></i><i></i></div>
+    <h2>La red empieza con pesos al azar y los corrige paso a paso</h2>
+    <div class="g2 grow" style="grid-template-columns:1040px 1fr;gap:50px;align-items:center">
+      <div id="ciHost"></div>
+      <div class="caps side" style="height:540px">
+        <p class="c0">Al crear la red, sus pesos y sesgos son números al azar, y sus primeras predicciones no sirven.<br><br><strong>Entrenar</strong> es corregirlos poco a poco, repitiendo cuatro pasos.</p>
+        <p class="c1"><strong>1 · Predecir.</strong> La red toma un grupo de filas y calcula su salida con los pesos que tiene en ese momento.</p>
+        <p class="c2"><strong>2 · Medir el error.</strong> Cada predicción se compara con la respuesta real, usando la función de pérdida.<br><br>Por eso en Keras el error se llama <strong>pérdida</strong> (<code>loss</code>).</p>
+        <p class="c3"><strong>3 · Repartir el error.</strong> Se calcula cuánto aportó cada peso al error y hacia dónde habría que moverlo.<br><br>La cuenta va de la salida hacia atrás, capa por capa. Por eso se llama <strong>retropropagación</strong>.</p>
+        <p class="c4"><strong>4 · Corregir los pesos.</strong> Cada peso se mueve un poco en la dirección que baja el error.<br><br>Después se repite con el siguiente grupo de filas, miles de veces.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="valle">
+  <div class="wrap">
+    <div class="kicker">El método · el descenso del gradiente</div>
+    <h2>Corregir un peso es bajar por el valle del error con pasos cortos</h2>
+    <div class="g2 grow" style="grid-template-columns:1000px 1fr;gap:56px;align-items:start">
+      <div>
+        <div id="vaBtns" class="btns" style="margin-bottom:10px"></div>
+        <div id="vaHost"></div>
+      </div>
+      <div>
+        <p class="xs" style="margin-top:16px">Para un solo peso, el error se puede dibujar: con unos valores es alto y con otros, bajo. El mejor peso está en el fondo del valle.</p>
+        <p class="xs">La red no ve el valle completo. Solo sabe hacia dónde baja el terreno en el punto donde está: esa inclinación es el <strong>gradiente</strong>. Da un paso hacia abajo y vuelve a medir.</p>
+        <p class="xs">El tamaño del paso se llama <strong>tasa de aprendizaje</strong> (<code>learning_rate</code>).</p>
+        <div class="note" style="margin-top:10px;padding:16px 26px;min-height:128px"><p class="sm" style="margin:0" id="vaTxt"></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="vivo">
+  <div class="wrap">
+    <div class="kicker">Una red entrenándose</div>
+    <h2>El entrenamiento, época por época</h2>
+    <div class="g2 grow" style="grid-template-columns:1000px 1fr;gap:56px;align-items:start">
+      <div>
+        <div class="btns" style="margin-bottom:10px"><button class="btn" id="viGo">Entrenar</button><button class="btn alt" id="viRe">Empezar de nuevo</button></div>
+        <div id="viHost"></div>
+      </div>
+      <div>
+        <div style="display:flex;gap:44px;align-items:baseline;margin-top:4px"><div><span class="lbl" style="margin:0">Época</span><div class="readout" id="viEp" style="font-size:78px">0</div></div><div><span class="lbl" style="margin:0">Error</span><div class="readout" id="viEr" style="font-size:78px">—</div></div></div>
+        <div id="viErr" style="margin-top:4px"></div>
+        <p class="xs" style="margin-top:6px">Una <strong>época</strong> es una pasada completa por los datos de entrenamiento. Con cada época, el error baja.</p>
+        <p class="xs">Keras reparte las filas en grupos, los <strong>lotes</strong> (<code>batch_size</code>), y corrige los pesos después de cada lote.</p>
+        <p class="xs muted" style="margin:0">Red de 8 neuronas con ReLU y los puntos de ejemplo. Se entrena aquí mismo.</p>
+      </div>
+    </div>
+  </div>
+</section>

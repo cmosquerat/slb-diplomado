@@ -1,0 +1,280 @@
+/* ===========================================
+   MÓDULO 4 · CLASE 1 · ESTILOS DE ESTA CLASE
+   =========================================== */
+.pista { margin-top: 40px; flex-wrap: nowrap; align-items: flex-start; }
+.pista b { margin-top: 8px; }
+.pista span { flex: 1; }
+ul.lista { margin: 0; padding-left: 34px; }
+ul.lista li { font-size: 34px; line-height: 1.38; color: var(--ink2); margin-bottom: 12px; }
+.bloque ul li { margin-bottom: 10px; }
+.bloque .ill { display: block; width: 100%; height: auto; margin: 4px 0 14px; }
+.bloques.c3 .bloque p { font-size: 31px; }
+/* Recuadro con el número que cambia al mover un control */
+.formula { font: 600 38px/1.25 var(--font-mono); color: var(--ink); background: #F7F2F3; border: 2px solid var(--line); padding: 15px 26px; border-radius: 10px; }
+.formula b { color: var(--udla); }
+.formula small { display: block; font: 500 26px/1.35 var(--font-body); color: var(--ink2); margin-top: 8px; }
+/* Varios ejemplos a la vista, debajo de una animación */
+.ejs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 12px; }
+.ejs div { background: #F7F2F3; border-top: 4px solid var(--udla); padding: 10px 18px 12px; font-size: 27px; line-height: 1.3; color: var(--ink); }
+.ejs b { display: block; font: 600 20px/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--udla); margin-bottom: 5px; }
+.corte-ctl { display: flex; align-items: center; gap: 22px; margin-bottom: 14px; }
+.corte-ctl input[type=range] { width: 360px; }
+.corte-ctl .readout { min-width: 150px; }
+.tres-planos { display: flex; gap: 10px; }
+
+/* ---------- Parte 1 ---------- */
+/* La recta que busca dónde separar: empieza mal puesta y gira hasta su lugar */
+@keyframes cae { from { transform: translateY(-240px); } }
+.slide.s3 .cae { animation: cae .7s cubic-bezier(.3, 1.4, .5, 1) both; }
+/* Los puntos que aparecen uno tras otro */
+@keyframes pop { from { transform: scale(0); opacity: 0; } }
+.pop { transform-box: fill-box; transform-origin: center; animation: pop .45s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--k, 0) * 4ms + 150ms); }
+/* Un umbral que barre el eje sin lograr separar, y una recta que gira sin lograrlo tampoco */
+@keyframes barre { to { transform: translateX(var(--w, 700px)); } }
+.barre { animation: barre 6s ease-in-out infinite alternate; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.gira { transform-box: fill-box; transform-origin: center; animation: gira 14s linear infinite; }
+
+/* ---------- Partes 2 y 3 ---------- */
+/* Curvas y cortes que se dibujan al llegar a su paso (el trazo usa pathLength="1") */
+.dib { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s ease-out; }
+.slide.s1 .dib.d1, .slide.s2 .dib.d2, .slide.s3 .dib.d3, .slide.s4 .dib.d4, .slide.s5 .dib.d5 { stroke-dashoffset: 0; }
+/* Un corte que entra barriendo el plano hasta su lugar */
+.swp { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 0px)); transition: transform 1.5s cubic-bezier(.4, .1, .2, 1), opacity .3s; }
+.slide.s1 .swp.sw1, .slide.s2 .swp.sw2, .slide.s3 .swp.sw3 { opacity: 1; transform: none; }
+/* La ficha del pingüino que baja por el árbol */
+.fichap { transform: translate(var(--x0), var(--y0)); transition: transform 1.1s cubic-bezier(.4, .1, .2, 1); }
+.slide.s1 .fichap { transform: translate(var(--x1), var(--y1)); }
+.slide.s2 .fichap { transform: translate(var(--x2), var(--y2)); }
+.slide.s3 .fichap { transform: translate(var(--x3), var(--y3)); }
+/* Los dos grupos que deja un corte, con su mezcla de especies */
+.grupo-e { padding: 10px 0 12px; border-top: 1px solid var(--line); }
+.grupo-e .ge-t { display: flex; justify-content: space-between; align-items: baseline; font-size: 27px; color: var(--ink2); }
+.grupo-e .ge-t b { font: 600 28px var(--font-mono); color: var(--ink); }
+.grupo-e .ge-bar { display: flex; height: 24px; border-radius: 6px; overflow: hidden; background: #EEE6E9; margin: 8px 0 6px; }
+.grupo-e .ge-bar i { display: block; height: 100%; transition: width .15s; }
+.grupo-e .ge-p { font: 600 22px var(--font-mono); }
+/* Los 200 votos se encienden en ola */
+.vt circle { opacity: 0; transition: opacity .25s; transition-delay: calc(var(--j) * 5ms); }
+.slide.s1 .vt.v1 circle, .slide.s2 .vt.v2 circle, .slide.s3 .vt.v3 circle { opacity: 1; }
+
+/* ---------- Parte 4 ---------- */
+/* El registro de pozo: la herramienta baja, y al subir va dejando la curva */
+.rg-tool { transform: translateY(54px); transition: transform 1.8s cubic-bezier(.45, .05, .3, 1); }
+.slide.s1 .rg-tool { transform: translateY(620px); }
+.slide.s2 .rg-tool { transform: translateY(110px); transition: transform 2.8s linear, opacity .6s; }
+/* Los cinco sensores: una capa por paso, con sus partículas en movimiento */
+.sn { opacity: 0; transition: opacity .5s; }
+.slide[data-step="0"] .sn.sn0, .slide[data-step="1"] .sn.sn1, .slide[data-step="2"] .sn.sn2, .slide[data-step="3"] .sn.sn3, .slide[data-step="4"] .sn.sn4 { opacity: 1; }
+@keyframes sgMove { 0% { transform: translate(var(--x0), var(--y0)); opacity: 0; } 12% { opacity: 1; } 86% { opacity: 1; } 100% { transform: translate(var(--x1), var(--y1)); opacity: 0; } }
+.sg-p { animation: sgMove var(--d, 2s) linear infinite; animation-delay: var(--t, 0s); animation-play-state: paused; }
+@keyframes sgFlow { to { stroke-dashoffset: -48; } }
+.sg-flow { stroke-dasharray: 16 8; animation: sgFlow var(--d, 1s) linear infinite; animation-play-state: paused; }
+.slide.active[data-step="0"] .sn0 .sg-p, .slide.active[data-step="1"] .sn1 .sg-p, .slide.active[data-step="2"] .sn2 .sg-p, .slide.active[data-step="4"] .sn4 .sg-flow { animation-play-state: running; }
+
+/* ---------- Partes 5 y 6 ---------- */
+/* Barras que crecen al entrar a la lámina */
+@keyframes crece { from { transform: scaleX(0); } }
+.crece { transform-box: fill-box; transform-origin: left center; animation: crece .9s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--k, 0) * 140ms + 200ms); }
+@keyframes crecev { from { transform: scaleY(0); } }
+.crecev { transform-box: fill-box; transform-origin: center bottom; animation: crecev .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--k, 0) * 260ms + 200ms); }
+/* La curva del registro que se dibuja sola, y las anotaciones que llegan después */
+@keyframes trazo { to { stroke-dashoffset: 0; } }
+.traza { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trazo 2.6s ease-out .3s forwards; }
+@keyframes aparece { from { opacity: 0; } }
+.entra { animation: aparece .6s ease both; animation-delay: calc(var(--k, 0) * 220ms + 200ms); }
+.tarde { animation: aparece .6s ease 2.4s both; }
+table.cabeza td, table.cabeza th { font: 500 25px var(--font-mono); padding: 7px 14px; }
+table.cabeza th { font-weight: 600; }
+
+/* ===========================================
+   LO NUEVO DE LA CLASE 4
+   =========================================== */
+/* Un enunciado de ejercicio: sus pasos se resaltan y después se atenúan */
+.enun { background: #fff; border: 2px solid var(--line); border-top: 6px solid #B9ADB2; border-radius: 10px; padding: 22px 32px 20px; margin-bottom: 26px; }
+.enun-t { font: 600 21px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+.enun-q { font-size: 38px; font-weight: 600; line-height: 1.25; color: var(--ink); margin: 0 0 12px; }
+.enun ol { margin: 0; padding-left: 40px; transition: opacity .7s; }
+.enun li { font-size: 32px; line-height: 1.42; color: var(--ink2); margin-bottom: 6px; }
+.enun mark { background: transparent; color: inherit; padding: 1px 5px; border-radius: 5px; transition: background .6s; }
+.slide.s1 .enun mark { background: #FCE7A8; }
+.slide.s2 .enun ol.atenua { opacity: .22; }
+.enun.trabajo { border-top-color: var(--udla); background: var(--udla-soft); border-color: #E9B9C6; }
+.enun.trabajo .enun-t { color: var(--udla); }
+.enun.trabajo .enun-q { margin: 0; font-weight: 500; }
+pre.code mark { background: #FCE7A8; color: inherit; padding: 1px 4px; border-radius: 4px; }
+/* Un prompt, escrito por partes */
+.prompt { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 24px 28px 10px; box-shadow: 0 6px 22px rgba(28, 20, 22, .07); }
+.pp { font-size: 28px; line-height: 1.36; color: var(--ink); padding: 3px 0 3px 22px; margin: 0 0 16px; border-left: 7px solid var(--pc); }
+.pp b { display: block; font: 600 19px/1.2 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pc); margin-bottom: 5px; }
+.pp.p1 { --pc: #1D4ED8; } .pp.p2 { --pc: #98002A; } .pp.p3 { --pc: #C2410C; } .pp.p4 { --pc: #15803D; } .pp.p5 { --pc: #1C1416; }
+.prompt.chico .pp { font-size: 26px; margin-bottom: 13px; }
+.bloques.c3 .bloque h3 code { font-size: .9em; }
+/* Las dos barras de error que cambian con el umbral */
+.tq-fila { margin: 4px 0 12px; }
+.tq-fila span { display: flex; justify-content: space-between; align-items: baseline; font-size: 28px; color: var(--ink2); }
+.tq-fila span b { font: 600 26px var(--font-mono); color: var(--ink); }
+.tq-bar { height: 26px; background: #EEE6E9; border-radius: 6px; overflow: hidden; margin-top: 6px; }
+.tq-bar i { display: block; height: 100%; border-radius: 6px; }
+table.vivo td, table.vivo th { padding: 9px 14px; }
+table.vivo td { font-size: 28px; }
+table.vivo td.r b { font: 700 30px var(--font-mono); color: var(--ink); }
+/* Los 200 votos del bosque: primero sin color, y en el paso 1 cada uno toma el suyo */
+.vu circle { fill: #E4DADE; transition: fill .35s; transition-delay: calc(var(--j) * 6ms); }
+.slide.s1 .vu circle.a { fill: #E3A72F; }
+.slide.s1 .vu circle.l { fill: #8C7F84; }
+.vu-umbral { transition: transform 1.2s cubic-bezier(.4, .1, .2, 1); }
+.slide.s3 .vu-umbral { transform: translateX(var(--dx)); }
+/* El árbol: sus cortes se encienden uno tras otro */
+.ph-n rect { transition: stroke .5s, fill .5s; transition-delay: calc(var(--k) * 180ms); }
+.slide.s1 .ph-n rect { stroke: #98002A; fill: #F8E0E7; }
+/* Capas que aparecen en su paso, una tras otra */
+.esc1, .esc2, .esc3 { opacity: 0; transition: opacity .5s; transition-delay: calc(var(--k, 0) * 260ms); }
+.slide.s1 .esc1, .slide.s2 .esc2, .slide.s3 .esc3 { opacity: 1; }
+/* Los tres hiperparámetros: dibujos que se repiten mientras la lámina está abierta */
+@keyframes thA { 0%, 4% { opacity: 0; } 8%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes thB { 0%, 26% { opacity: 0; } 30%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes thC { 0%, 50% { opacity: 0; } 54%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes thD { 0%, 74% { opacity: 0; } 78%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes thSoloA { 0%, 4% { opacity: 0; } 8%, 24% { opacity: 1; } 28%, 100% { opacity: 0; } }
+@keyframes thSoloD { 0%, 74% { opacity: 0; } 78%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes thMitad1 { 0%, 4% { opacity: 0; } 8%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes thMitad2 { 0%, 50% { opacity: 0; } 54%, 96% { opacity: 1; } 100% { opacity: 0; } }
+.th { opacity: 0; animation-duration: 8s; animation-iteration-count: infinite; animation-timing-function: linear; animation-play-state: paused; }
+.slide.active .th { animation-play-state: running; }
+.th.a { animation-name: thA; } .th.b { animation-name: thB; } .th.c { animation-name: thC; } .th.d { animation-name: thD; }
+.th.sa { animation-name: thSoloA; } .th.sd { animation-name: thSoloD; } .th.m1 { animation-name: thMitad1; } .th.m2 { animation-name: thMitad2; }
+
+/* ---------- Parte 4 (versión general) ---------- */
+.caps.side.angosta p { font-size: 33px; }
+/* Las perillas de los hiperparámetros giran a su lugar en el paso 1 */
+.perilla { transition: transform 1.1s cubic-bezier(.3, 1.4, .5, 1) .25s; }
+.slide.s1 .perilla { transform: rotate(var(--a)); }
+/* Las filas de una tabla entran una tras otra al abrir la lámina */
+.slide.active table.filas-entran tr { animation: aparece .5s ease both; }
+.slide.active table.filas-entran tr:nth-child(2) { animation-delay: .25s; } .slide.active table.filas-entran tr:nth-child(3) { animation-delay: .5s; }
+.slide.active table.filas-entran tr:nth-child(4) { animation-delay: .75s; } .slide.active table.filas-entran tr:nth-child(5) { animation-delay: 1s; }
+.slide.active table.filas-entran tr:nth-child(6) { animation-delay: 1.25s; } .slide.active table.filas-entran tr:nth-child(7) { animation-delay: 1.5s; }
+
+/* ---------- Segunda mitad (árbol y bosque primero; SVM al final) ---------- */
+/* Los hiperparámetros como etiquetas, agrupados; los que se ajustan primero van rellenos */
+.chips2 { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 6px 0 18px; }
+.chips2 code { font-size: 25px; padding: 6px 14px; border-radius: 8px; background: #F1ECEE; color: var(--ink); }
+.chips2 code.clave { background: var(--udla); color: #fff; }
+.slide.active .chips2 code { animation: pop .45s cubic-bezier(.3, 1.5, .5, 1) both; }
+.slide.active .chips2 code:nth-child(2) { animation-delay: .12s; } .slide.active .chips2 code:nth-child(3) { animation-delay: .24s; }
+.slide.active .chips2 code:nth-child(4) { animation-delay: .36s; } .slide.active .chips2 code:nth-child(5) { animation-delay: .48s; } .slide.active .chips2 code:nth-child(6) { animation-delay: .6s; }
+.bloques.grupos .bloque h3 { font-size: 36px; }
+/* El kernel trick: los puntos suben a su altura en el paso 1 y vuelven a la línea en el paso 3 */
+.kt-p { transition: transform 1.5s cubic-bezier(.4, .1, .2, 1); }
+.slide.s1 .kt-p { transform: translateY(var(--dy)); }
+.slide.s3 .kt-p { transform: none; }
+table.t.media td { font-size: 32px; padding: 15px 20px; }
+.bloques.grupos .bloque h3 { font-size: 34px; margin-bottom: 8px; }
+.bloques.grupos .bloque p { font-size: 28px; }
+.bloques.grupos .chips2 { margin: 4px 0 12px; }
+.bloques.grupos .chips2 code { font-size: 23px; }
+
+/* ===========================================
+   MÓDULO 4 · CLASE 1 · LO NUEVO DE ESTA CLASE
+   =========================================== */
+/* Las cuatro tareas: cada dibujo se anima cuando llega su paso */
+.ta-g { fill: #B9ADB2; transition: fill .5s; transition-delay: calc(var(--k) * 45ms + 300ms); }
+.slide.s1 .ta-g.g0 { fill: #98002A; } .slide.s1 .ta-g.g1 { fill: #1D4ED8; } .slide.s1 .ta-g.g2 { fill: #15803D; }
+.ta-raro { fill: #B9ADB2; transition: fill .5s .4s; }
+.slide.s2 .ta-raro { fill: #1D4ED8; }
+@keyframes pulso { 0%, 100% { transform: scale(.75); opacity: .9; } 50% { transform: scale(1.25); opacity: .35; } }
+.ta-anillo { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.slide.s2 .ta-anillo { animation: pulso 1.5s ease-in-out .5s infinite; opacity: 1; }
+.ta-eje { opacity: 0; transition: opacity .5s .2s; }
+.slide.s3 .ta-eje { opacity: 1; }
+.ta-proy { transition: transform 1.3s cubic-bezier(.4, .1, .2, 1) .9s, fill .5s .9s; }
+.slide.s3 .ta-proy { transform: translate(var(--dx), var(--dy)); fill: #15803D; }
+.ta-item, .ta-par { fill: #EFEAEC; stroke: #CDBFC4; stroke-width: 2; transition: fill .5s .4s, stroke .5s .4s; }
+.slide.s4 .ta-par { fill: #C2410C; stroke: #C2410C; }
+.ta-par-t { transition: fill .5s .4s; }
+.slide.s4 .ta-par-t { fill: #fff !important; }
+.ta-regla { opacity: 0; transition: opacity .6s 1s; }
+.slide.s4 .ta-regla { opacity: 1; }
+/* El cliente promedio: primero los que se le parecen, después los demás */
+.pr-cerca, .pr-lejos { fill: #5E5357; transition: fill .6s, opacity .6s; }
+.slide.s1 .pr-cerca { fill: #98002A; }
+.slide.s1 .pr-lejos { opacity: .3; }
+.slide.s2 .pr-lejos { opacity: 1; fill: #1D4ED8; }
+.slide.s2 .pr-cerca { opacity: .3; }
+/* Los cinco grupos, uno por paso: los demás se atenúan */
+.sgp { transition: opacity .5s; }
+.sgl { opacity: 0; transition: opacity .5s; }
+.slide[data-step="1"] .sgp:not(.sg-aa), .slide[data-step="2"] .sgp:not(.sg-ab), .slide[data-step="3"] .sgp:not(.sg-mm), .slide[data-step="4"] .sgp:not(.sg-ba), .slide[data-step="5"] .sgp:not(.sg-bb) { opacity: .13; }
+.slide[data-step="1"] .sgl[data-paso="1"], .slide[data-step="2"] .sgl[data-paso="2"], .slide[data-step="3"] .sgl[data-paso="3"], .slide[data-step="4"] .sgl[data-paso="4"], .slide[data-step="5"] .sgl[data-paso="5"] { opacity: 1; }
+
+
+/* ---- Módulo 4 · clase 2 ---- */
+/* la tarjeta de Ecuador: dos columnas de indicadores */
+.ticket dl.tk-ecu { display: grid; grid-template-columns: auto 1fr; gap: 0 20px; margin: 0; font-size: 24px; line-height: 1.25; }
+.ticket dl.tk-ecu dt { color: #8A6D3B; font: 500 19px/1.5 var(--font-mono); }
+/* una lista numerada compacta: la leyenda de la turbina y los pasos de t-SNE */
+.tu-ley { display: flex; flex-direction: column; gap: 6px; }
+.tu-ley div { display: flex; gap: 14px; align-items: baseline; font-size: 25px; line-height: 1.3; color: var(--ink2); }
+.tu-ley b { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--udla); color: #fff; font: 700 20px/34px var(--font-body); text-align: center; }
+.ticket dl.tk-ecu dd { margin: 0; font-weight: 600; color: var(--ink); }
+.ticket dl.tk-ecu dd small { font-weight: 400; color: var(--muted); font-size: 20px; }
+/* los cuatro temas de los indicadores */
+.temas { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 56px; margin-top: 6px; }
+.tema h3 { font-size: 32px; color: var(--udla); margin: 0 0 8px; }
+.tema .ti { display: grid; grid-template-columns: 340px 1fr; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 25px; line-height: 1.3; color: var(--ink2); }
+.tema .ti code { font-size: 21px; align-self: start; }
+/* el primer componente con dos indicadores: los países bajan a su sombra en el paso 2 */
+.p2-pt { transition: transform 1s cubic-bezier(.4, .1, .2, 1); }
+.slide.s2 .p2-pt { transform: translate(var(--dx), var(--dy)); }
+/* los números de los países aparecen cuando los puntos ya llegaron a la recta */
+.slide.s2 .p2-num { transition-delay: .9s; }
+/* la creta: las algas caen al fondo en el paso 1 y la capa blanca crece desde abajo */
+.cr-alga { transform: translate(var(--x), var(--y)); transition: transform 2.2s cubic-bezier(.5, 0, .6, 1); transition-delay: calc(var(--k) * 40ms); }
+.slide.s1 .cr-alga { transform: translate(var(--x), var(--yf)); }
+.cr-capa { transform-box: fill-box; transform-origin: center bottom; transform: scaleY(.08); transition: transform 2s ease 1.2s; }
+.slide.s1 .cr-capa { transform: scaleY(1); }
+/* el mapa: el país bajo el mouse */
+.ma-pt { cursor: pointer; transition: r .15s; }
+.ma-lee { min-height: 150px; padding: 18px 24px; border: 2px solid var(--line); border-radius: 12px; background: #FCFAFA; font-size: 27px; line-height: 1.4; color: var(--ink2); }
+.ma-lee b { color: var(--ink); font-size: 30px; }
+/* los casos reales de reducción de dimensionalidad */
+.casos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px 34px; margin-top: 8px; }
+.caso { background: #FCFAFA; border: 2px solid var(--line); border-top: 6px solid var(--udla); border-radius: 12px; padding: 18px 24px 20px; }
+.caso .ca-area { font: 600 19px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.caso h3 { font-size: 33px; margin: 10px 0 6px; color: var(--ink); }
+.caso .ca-de { font: 600 23px/1.3 var(--font-mono); color: var(--udla); margin: 0 0 8px; }
+.caso p { font-size: 25px; line-height: 1.35; color: var(--ink2); margin: 0; }
+
+/* ---- Módulo 4 · clase 3 ---- */
+/* el petróleo sube por la tubería mientras la lámina está abierta */
+@keyframes sube { from { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } to { transform: translateY(-250px); opacity: 0; } }
+.sube { animation: sube 2.6s linear infinite; animation-delay: calc(var(--k, 0) * .52s); animation-play-state: paused; }
+.slide.active .sube { animation-play-state: running; }
+/* la bomba en el banco de pruebas vibra */
+@keyframes tiembla { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(1.6px, -1.6px); } 75% { transform: translate(-1.6px, 1.6px); } }
+.slide.active .tiembla { animation: tiembla .14s linear infinite; }
+/* la tabla de salida de pandas, como se ve en Colab */
+table.cabeza { border-collapse: collapse; }
+table.cabeza th { text-align: right; vertical-align: bottom; line-height: 1.15; }
+table.cabeza td { text-align: right; }
+/* el control deslizante con su número al lado */
+.corte-ctl .sm { white-space: nowrap; }
+/* dentro de un recuadro, el párrafo conserva el tamaño que pide su clase */
+.note p.xs { font-size: 30px; line-height: 1.4; }
+.note p.sm { font-size: 35px; line-height: 1.42; }
+/* la salida de pandas no va en mayúsculas */
+table.cabeza td, table.cabeza th { font-size: 23px; padding: 7px 12px; }
+table.cabeza th { text-transform: none; letter-spacing: 0; color: var(--ink); }
+/* el diccionario de columnas, con nombres largos */
+table.t.dicc td { font-size: 28px; padding: 7px 14px; }
+table.t.dicc th { padding: 10px 14px; }
+/* la fila de ejemplo, en grande */
+.ticket dl.tk-ecu.grande { font-size: 29px; line-height: 1.3; gap: 3px 22px; }
+.ticket dl.tk-ecu.grande dt { font-size: 21px; line-height: 1.8; }
+.ticket dl.tk-ecu.grande dd small { font-size: 21px; }
+/* los botones para cambiar de latido caben en un renglón */
+#rcBtns { gap: 8px; }
+#rcBtns .btn { font-size: 22px; padding: 10px 14px; }
+
+table.cabeza.junta td, table.cabeza.junta th { padding: 4px 12px; }

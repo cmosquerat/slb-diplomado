@@ -1,0 +1,113 @@
+<section class="slide cover2" data-hook="cover">
+  <div class="kick">Módulo 6 · Clase 1</div>
+  <h1><span>Redes</span><span>neuronales</span></h1>
+  <p class="sub">Qué es una neurona, cómo se arma un perceptrón multicapa en Keras y cómo se leen sus curvas de error.</p>
+  <div class="chart-host" id="coverChart"></div>
+  <div class="cap">Trescientos puntos de ejemplo y la función que aprendió una red de ocho neuronas.</div>
+  <div class="who">Machine Learning for Petroleum<br>Engineers Using Python<br>Carlos Enrique Mosquera Trujillo</div>
+  <div class="logos"><img src="logos/slb.png" alt="SLB"><img src="logos/udla.png" alt="UDLA"></div>
+</section>
+
+<!-- =============================================== INICIO -->
+<section class="slide">
+  <div class="wrap">
+    <div class="kicker">Dónde estamos</div>
+    <h2>Primero terminamos las técnicas. Después las aplicamos</h2>
+    <div class="camino" style="margin-top:40px">
+      <div class="paso hecho"><i>3</i><h3>Módulo 3</h3><p>Aprendizaje supervisado: regresión, clasificación, árboles y bosques.</p></div>
+      <div class="paso hecho"><i>4</i><h3>Módulo 4</h3><p>No supervisado: agrupar, resumir y encontrar lo raro.</p></div>
+      <div class="paso hoy"><i>6</i><h3>Hoy y mañana</h3><p>Deep learning: las redes neuronales.</p></div>
+      <div class="paso"><i>5</i><h3>Después</h3><p>Machine learning aplicado a producción y yacimientos.</p></div>
+      <div class="paso"><i>7</i><h3>Al final</h3><p>El proyecto integrador.</p></div>
+    </div>
+    <p class="lead" style="margin-top:34px;max-width:1670px;font-size:40px">Cambiamos el orden de dos módulos. Las redes neuronales son una técnica más, como las que ya conocen, y conviene verlas antes del módulo aplicado. Así, en los casos de producción podrán usar todas las técnicas, y de ahí pasan directo al proyecto.</p>
+  </div>
+</section>
+
+<section class="slide" data-hook="gpu">
+  <div class="wrap">
+    <div class="kicker">Antes de empezar · el equipo</div>
+    <h2>Por qué las redes neuronales se entrenan con GPU</h2>
+    <div class="g2 grow" style="grid-template-columns:1000px 1fr;gap:56px;align-items:start">
+      <div>
+        <div class="btns" style="margin-bottom:10px"><button class="btn" id="gpGo">Repetir</button></div>
+        <div id="gpHost"></div>
+      </div>
+      <div>
+        <p class="xs" style="margin-top:14px">Hoy vemos un modelo nuevo, la <strong>red neuronal</strong>. Como los del módulo 3, aprende de ejemplos con respuesta, pero para aprender repite millones de multiplicaciones y sumas. Son cuentas simples que <strong>se pueden hacer al mismo tiempo</strong>.</p>
+        <p class="xs">El procesador, la <strong>CPU</strong>, tiene pocos núcleos muy rápidos. Hace estas cuentas de a pocas.</p>
+        <p class="xs">La tarjeta gráfica, la <strong>GPU</strong>, tiene miles de núcleos sencillos que hacen la misma cuenta a la vez. Se diseñó para calcular los píxeles de una pantalla, que es el mismo tipo de trabajo.</p>
+        <div class="note" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0">La GPU no hace cada cuenta más rápido: hace muchísimas a la vez.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="gpuCuando">
+  <div class="wrap">
+    <div class="kicker">En el cuaderno · 0</div>
+    <h2>Cuándo hace falta una GPU, y cómo se activa en Colab</h2>
+    <table class="t apretada" style="margin-top:4px">
+      <tr><th>Red</th><th class="r">Números que aprende</th><th>Cómo se entrena</th></tr>
+      <tr><td><strong>La red que armamos hoy</strong>, con una tabla de <span data-v="n">768</span> filas</td><td class="r"><span data-v="par">289</span></td><td>En segundos, con el procesador de Colab</td></tr>
+      <tr><td><strong>AlexNet (2012)</strong>, la red que cambió el reconocimiento de fotos</td><td class="r">60 millones</td><td>Unos seis días, con dos GPU</td></tr>
+      <tr><td><strong>GPT-3 (2020)</strong>, un modelo de lenguaje</td><td class="r">175.000 millones</td><td>En centros de datos, con muchas GPU a la vez</td></tr>
+    </table>
+    <div class="bloques c3" style="margin-top:22px">
+      <div class="bloque gris"><h3>No hace falta</h3><p>Con tablas de miles de filas y redes pequeñas, como las de hoy. Ahí la GPU puede ser incluso más lenta, por el tiempo que toma pasarle los datos.</p></div>
+      <div class="bloque"><h3>Sí hace falta</h3><p>Con señales, audio, texto o imágenes, y con redes de millones de números por aprender. Sin GPU, entrenarlas tomaría semanas o meses.</p></div>
+      <div class="bloque azul"><h3>Cómo se activa en Colab</h3><p>Menú <strong>Entorno de ejecución</strong> → <strong>Cambiar tipo de entorno de ejecución</strong> → <strong>GPU T4</strong>. Háganlo antes de ejecutar la primera celda: al cambiarlo, el cuaderno se reinicia.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================== PARTE 1 -->
+<section class="slide divider">
+  <div class="big" aria-hidden="true">01</div>
+  <div class="kick">Parte 1</div>
+  <h1>Lo que una regresión lineal no puede seguir</h1>
+  <p class="mins">Un ejercicio en el cuaderno, con el modelo que ya conocen · 10 minutos</p>
+</section>
+
+<section class="slide">
+  <div class="wrap">
+    <div class="kicker">Antes del primer ejercicio</div>
+    <h2>Cómo vamos a trabajar los ejercicios</h2>
+    <div class="g2 grow" style="align-items:center;grid-template-columns:1.1fr 1fr">
+      <div class="illbox"><svg class="ill" data-ill="hitl" viewBox="0 0 900 600"></svg></div>
+      <ol class="entrar">
+        <li><span class="n">1</span><div>Lean el <strong>problema</strong> y la pregunta. No traen los pasos ni dicen qué calcular.</div></li>
+        <li><span class="n">2</span><div>Decidan <strong>qué hace falta calcular</strong>. Si usan el asistente de IA, escriban su prompt en la celda «Su prompt».</div></li>
+        <li><span class="n">3</span><div><strong>Comprueben</strong> el resultado antes de darlo por bueno: que corra, que tenga sentido y que responda la pregunta.</div></li>
+        <li><span class="n">4</span><div>Comparamos con la solución, que está en la lámina siguiente.</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="slide ejercicio">
+  <div class="wrap">
+    <span class="badge">✏️ Ejercicio 1 · en el cuaderno · 6 minutos</span>
+    <h2>¿Puede una regresión lineal predecir estos datos?</h2>
+    <div class="ej">
+      <div><h3>El problema</h3><p style="font-size:35px">La sección 1.1 crea 300 puntos de ejemplo: la respuesta <code>y</code> sube, baja y vuelve a subir al aumentar <code>x</code>.</p><p style="font-size:35px">Entrenen una regresión lineal, el modelo del módulo 3, para predecir <code>y</code> a partir de <code>x</code>.</p></div>
+      <div class="ej-resp"><h3>Para responder</h3><p style="font-size:35px">¿Qué R² logra? ¿Qué muestra el gráfico de sus predicciones sobre los puntos? ¿Cambiaría algo con más datos o con otros coeficientes?</p></div>
+    </div>
+    <div class="pista" style="margin-top:26px"><b>Pista</b><span>Es el mismo <code>LinearRegression</code> del módulo 3. Dibujen la predicción encima de los puntos antes de mirar el R².</span></div>
+  </div>
+</section>
+
+<section class="slide a" data-hook="ondaRecta">
+  <div class="wrap">
+    <div class="kicker">Solución · ejercicio 1</div>
+    <h2>No: la mejor recta posible no explica casi nada</h2>
+    <div class="g2 grow" style="grid-template-columns:880px 1fr;gap:52px;align-items:start">
+      <div id="orHost"></div>
+      <div>
+        <p class="xs">La regresión lineal ya encuentra la mejor recta posible, y su R² es <strong><span data-v="r2">0,02</span></strong>. Más datos u otros coeficientes no cambian nada: una recta solo puede subir o solo bajar.</p>
+        <p class="xs">En los datos reales, muchas relaciones <strong>no son lineales</strong>. La eficiencia de una bomba sube con el caudal hasta un punto y después baja. El consumo de un camión por kilómetro baja con la velocidad y después vuelve a subir.</p>
+        <div class="note" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0">Un árbol sigue estos datos con escalones. Una red neuronal lo hace de otra manera. Para entenderla empezamos por su pieza más pequeña: la neurona.</p></div>
+      </div>
+    </div>
+  </div>
+</section>

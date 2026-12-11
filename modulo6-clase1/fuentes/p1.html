@@ -1,0 +1,260 @@
+<!-- =============================================== PARTE 2 -->
+<section class="slide divider">
+  <div class="big" aria-hidden="true">02</div>
+  <div class="kick">Parte 2</div>
+  <h1>La neurona</h1>
+  <p class="mins">Qué es una entrada, qué es un peso y qué es el sesgo · 20 minutos</p>
+</section>
+
+<section class="slide" data-hook="entrada">
+  <div class="wrap">
+    <div class="kicker">La pieza más pequeña · las entradas</div>
+    <h2>Una entrada es un número: el valor de una columna en una fila</h2>
+    <div class="g2 grow" style="grid-template-columns:1000px 1fr;gap:56px;align-items:start">
+      <div>
+        <div id="enBtns" class="btns" style="margin-bottom:10px"></div>
+        <div id="enHost"></div>
+      </div>
+      <div>
+        <p class="sm" style="margin-top:8px">Una <strong>neurona</strong> recibe números y entrega un número. Cada número que recibe es una <strong>entrada</strong>: el valor de una columna para una fila de la tabla.</p>
+        <p class="sm">Con otra tabla cambian las columnas, pero la pieza es la misma. Prueben los tres botones.</p>
+        <p class="xs">Si una columna es texto, primero se convierte en números, con la codificación del módulo 3.</p>
+        <div class="note" style="margin-top:12px;padding:16px 28px"><p class="xs" style="margin:0">Una neurona tiene tantas entradas como columnas se usen para predecir. Aquí se dibujan tres; pueden ser ocho, cien o miles.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="neuronaPesos">
+  <div class="wrap">
+    <div class="kicker">La neurona · los pesos</div>
+    <h2>Cada entrada se multiplica por su peso</h2>
+    <div class="g2 grow" style="grid-template-columns:1040px 1fr;gap:50px;align-items:start">
+      <div id="npHost"></div>
+      <div>
+        <p class="xs" style="margin-top:8px">Cada entrada tiene un <strong>peso</strong>: un número que dice cuánto cuenta esa entrada y en qué dirección.</p>
+        <ul class="lista" style="margin:0 0 12px">
+          <li class="xs"><strong>Peso grande:</strong> la entrada cuenta mucho.</li>
+          <li class="xs"><strong>Peso cercano a cero:</strong> casi no cuenta.</li>
+          <li class="xs"><strong>Peso negativo:</strong> cuando la entrada sube, el resultado baja.</li>
+        </ul>
+        <p class="xs">Aquí, la primera entrada aporta 2 × 0,5 = 1 y la segunda, 3 × (−1) = −3.</p>
+        <div class="note" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0">En la regresión lineal, los pesos se llaman coeficientes.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="neuronaSesgo" data-steps="2">
+  <div class="wrap">
+    <div class="kicker">La neurona · la suma y el sesgo</div>
+    <div class="pasos"><span class="pasos-txt">Paso 0 de 2</span><i></i><i></i></div>
+    <h2>El sesgo es el valor de partida de la neurona</h2>
+    <div class="g2 grow" style="grid-template-columns:1040px 1fr;gap:50px;align-items:center">
+      <div id="nsHost"></div>
+      <div class="caps side" style="height:540px">
+        <p class="c0">La neurona <strong>suma</strong> lo que aportó cada entrada:<br><br>1 − 3 = −2<br><br>Falta un número más, que no viene de ninguna entrada.</p>
+        <p class="c1">Ese número es el <strong>sesgo</strong> (<em>bias</em>). Es propio de la neurona y se suma al final:<br><br>−2 + 1,5 = −0,5<br><br>El sesgo sube o baja el resultado completo, sin cambiar cuánto cuenta cada entrada.</p>
+        <p class="c2">Si todas las entradas valen cero, lo único que queda es el sesgo: es el <strong>valor de partida</strong>.<br><br>En la tarifa de un taxi es el valor de arranque, que se cobra antes del primer kilómetro. En la regresión lineal se llama intercepto.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="muchas">
+  <div class="wrap">
+    <div class="kicker">La neurona · la suma ponderada</div>
+    <h2>Con muchas entradas, la cuenta es la misma: un peso por entrada y un solo sesgo</h2>
+    <div class="g2 grow" style="grid-template-columns:960px 1fr;gap:56px;align-items:start">
+      <div>
+        <div id="muBtns" class="btns" style="margin-bottom:10px"></div>
+        <div id="muHost"></div>
+      </div>
+      <div>
+        <p class="xs" style="margin-top:8px">Cada entrada se multiplica por su peso, todo se suma y se añade el sesgo. El resultado se llama <strong>suma ponderada</strong>:</p>
+        <div class="formula" style="font-size:27px;margin-bottom:14px;white-space:nowrap">z = w<sub>1</sub>·x<sub>1</sub> + w<sub>2</sub>·x<sub>2</sub> + … + w<sub>n</sub>·x<sub>n</sub> + b<small>x: entradas · w: pesos · b: sesgo</small></div>
+        <p class="xs">Una tabla de ocho columnas pide ocho pesos. La señal de un sensor con 140 lecturas, 140 pesos. El sesgo siempre es uno solo.</p>
+        <div class="note" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0">Los pesos y el sesgo no los escribe nadie: son los números que la red <strong>aprende</strong> al entrenar. Se llaman <strong>parámetros</strong>. <span id="muTxt"></span></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="bio">
+  <div class="wrap">
+    <div class="kicker">De dónde viene el nombre</div>
+    <h2>La idea salió de las neuronas del cerebro, y el parecido llega hasta ahí</h2>
+    <div class="g2 grow" style="grid-template-columns:1000px 1fr;gap:56px;align-items:center">
+      <div id="biHost"></div>
+      <div>
+        <p class="sm">Una neurona del cerebro recibe señales de otras por muchas ramas. Cuando la suma de esas señales pasa de cierto nivel, la neurona se activa y envía su propia señal.</p>
+        <p class="sm">En 1943 se propuso copiar ese esquema con aritmética: <strong>varias entradas, una suma con pesos y una salida</strong>. Eso es una neurona artificial.</p>
+        <div class="note" style="margin-top:18px;padding:18px 28px"><p class="xs" style="margin:0">No hace falta saber nada del cerebro para entender una red neuronal: es una cadena de multiplicaciones y sumas.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="rectaNeurona">
+  <div class="wrap">
+    <div class="kicker">Una neurona con una sola entrada</div>
+    <h2>Hasta aquí, una neurona calcula una función lineal</h2>
+    <div class="g2 grow" style="grid-template-columns:1000px 1fr;gap:56px;align-items:start">
+      <div id="rnHost"></div>
+      <div>
+        <div class="formula" style="font-size:34px;margin-bottom:18px">salida = <b id="rnW">0,5</b> · x + <b id="rnB">0,0</b><small>peso · entrada + sesgo</small></div>
+        <div class="corte-ctl"><span class="sm" style="margin:0;min-width:120px">Peso</span><input type="range" id="rnRw" min="-1.5" max="1.5" step="0.05" value="0.5"></div>
+        <div class="corte-ctl"><span class="sm" style="margin:0;min-width:120px">Sesgo</span><input type="range" id="rnRb" min="-1.5" max="1.5" step="0.05" value="0"></div>
+        <p class="xs" style="margin-top:14px">Con una entrada, la suma ponderada es la ecuación de una recta. El <strong>peso</strong> es la pendiente. El <strong>sesgo</strong> la sube o la baja completa.</p>
+        <p class="xs">Muevan los dos controles e intenten seguir los puntos del ejercicio 1. R² de esta recta: <strong id="rnR2">—</strong>.</p>
+        <div class="note" style="margin-top:10px;padding:14px 26px"><p class="xs" style="margin:0">Ningún peso ni sesgo lo logra: el mejor R² es <span data-v="r2">0,02</span>. Con más entradas es un plano: sigue siendo lineal.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================== PARTE 3 -->
+<section class="slide divider">
+  <div class="big" aria-hidden="true">03</div>
+  <div class="kick">Parte 3</div>
+  <h1>La función de activación</h1>
+  <p class="mins">Qué es, por qué hace falta y cómo funciona la ReLU · 20 minutos</p>
+</section>
+
+<section class="slide" data-hook="sumaRectas">
+  <div class="wrap">
+    <div class="kicker">El problema · juntar varias neuronas no alcanza</div>
+    <h2>Sumar neuronas lineales da otra función lineal</h2>
+    <div class="g2 grow" style="grid-template-columns:1000px 1fr;gap:56px;align-items:start">
+      <div>
+        <div class="btns" style="margin-bottom:10px"><button class="btn" id="srOtro">Probar con otros pesos</button></div>
+        <div id="srHost"></div>
+      </div>
+      <div>
+        <p class="xs" style="margin-top:8px">Si una neurona no alcanza, se pueden poner varias y sumar sus resultados. Aquí hay tres: cada una calcula su recta (líneas delgadas).</p>
+        <p class="xs">La salida las suma, cada una con su peso (línea gruesa). Con cualquier combinación de pesos, <strong>la suma de funciones lineales es otra función lineal</strong>.</p>
+        <div class="formula" style="font-size:32px;margin:6px 0 16px">2 · (3x + 1) + 5 = <b>6x + 7</b><small>Multiplicar una recta por un número y sumarle otro da una recta.</small></div>
+        <div class="note" style="margin-top:8px;padding:16px 28px"><p class="xs" style="margin:0">Una red hecha solo de sumas ponderadas, aunque tenga cien capas, predice lo mismo que una regresión lineal. Falta una pieza que rompa la linealidad.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="neuronaAct" data-steps="2">
+  <div class="wrap">
+    <div class="kicker">La pieza que falta</div>
+    <div class="pasos"><span class="pasos-txt">Paso 0 de 2</span><i></i><i></i></div>
+    <h2>La función de activación transforma la suma antes de entregarla</h2>
+    <div class="g2 grow" style="grid-template-columns:1040px 1fr;gap:50px;align-items:center">
+      <div id="naHost"></div>
+      <div class="caps side" style="height:540px">
+        <p class="c0">Una <strong>función de activación</strong> recibe la suma ponderada de la neurona y decide qué valor sale.<br><br>Tiene que ser una función <strong>no lineal</strong>: su gráfico no es una recta. Ella aporta la <strong>no linealidad</strong> de la red.</p>
+        <p class="c1">La más usada se llama <strong>ReLU</strong>. Su regla: si la suma es negativa, entrega cero; si es positiva, la entrega igual.<br><br>Aquí la suma es −0,5, así que la salida es 0.</p>
+        <p class="c2">Con otras entradas, 4 y 1, la suma es 2 − 1 + 1,5 = 2,5. Es positiva, y la ReLU la entrega igual.<br><br>La neurona completa:<br><strong>salida = activación(suma ponderada)</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="reluDef">
+  <div class="wrap">
+    <div class="kicker">La función de activación más usada · ReLU</div>
+    <h2>La ReLU deja lo positivo y vuelve cero lo negativo</h2>
+    <div class="g2 grow" style="grid-template-columns:900px 1fr;gap:56px;align-items:start">
+      <div id="rdfHost"></div>
+      <div>
+        <div class="formula" style="font-size:34px;margin:4px 0 14px">ReLU(z) = máx(0, z)<small>ReLU: <em>rectified linear unit</em>, unidad lineal rectificada</small></div>
+        <div class="corte-ctl"><span class="sm" style="margin:0;min-width:150px">Suma z</span><input type="range" id="rdfR" min="-4" max="4" step="0.1" value="-2"></div>
+        <p class="sm" style="margin:4px 0 12px">ReLU(<b id="rdfZ">−2,0</b>) = <b id="rdfS" style="color:var(--udla)">0</b> · <span id="rdfE">la neurona queda apagada</span></p>
+        <p class="xs">A cada lado del cero es una recta, pero en conjunto no lo es: en cero <strong>cambia de pendiente</strong>. Con eso basta para que sea una función no lineal.</p>
+        <p class="xs">Cuando entrega cero se dice que la neurona está <strong>apagada</strong>; cuando entrega un valor positivo, que está <strong>activa</strong>.</p>
+        <div class="note" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0"><strong>Por qué se usa.</strong> Es la cuenta más simple posible, y con ella las redes de muchas capas entrenan bien.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="relu">
+  <div class="wrap">
+    <div class="kicker">Una neurona con ReLU</div>
+    <h2>El sesgo decide desde dónde se activa la neurona</h2>
+    <div class="g2 grow" style="grid-template-columns:1000px 1fr;gap:56px;align-items:start">
+      <div id="reHost"></div>
+      <div>
+        <p class="xs" style="margin-top:4px">Con ReLU, la neurona de una entrada deja de calcular una recta. Entrega cero en una parte y crece en la otra: es una función <strong>lineal por tramos</strong>.</p>
+        <div class="formula" style="font-size:28px;margin-bottom:14px;white-space:nowrap">salida = ReLU( <b id="reW">1,0</b> · x + <b id="reB">0,0</b> )</div>
+        <div class="corte-ctl"><span class="sm" style="margin:0;min-width:120px">Peso</span><input type="range" id="reRw" min="-1.5" max="1.5" step="0.05" value="1"></div>
+        <div class="corte-ctl"><span class="sm" style="margin:0;min-width:120px">Sesgo</span><input type="range" id="reRb" min="-2" max="2" step="0.05" value="0"></div>
+        <p class="xs" style="margin-top:12px">El <strong>sesgo</strong> mueve el punto donde la neurona empieza a activarse. El <strong>signo del peso</strong> decide de qué lado queda apagada.</p>
+        <div class="note" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0">Aquí se ve para qué sirve el sesgo en una red: sin él, todas las neuronas se activarían en el mismo punto, x = 0.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="tramos">
+  <div class="wrap">
+    <div class="kicker">La idea central de la clase</div>
+    <h2>Sumando neuronas con ReLU se aproxima una curva</h2>
+    <div class="g2 grow" style="grid-template-columns:1000px 1fr;gap:56px;align-items:start">
+      <div>
+        <div id="quBtns" class="btns" style="margin-bottom:10px"></div>
+        <div id="quHost"></div>
+      </div>
+      <div>
+        <p class="xs" style="min-height:214px;margin-top:10px" id="quTxt"></p>
+        <div class="note" style="margin-top:10px;padding:16px 26px"><p class="xs" style="margin:0"><strong>Cada neurona se activa en un punto distinto, y la suma es una función lineal por tramos.</strong> Con suficientes neuronas, la red se acerca a cualquier relación no lineal. Con muchas entradas pasa lo mismo, aunque no se pueda dibujar.</p></div>
+        <p class="xs muted" style="margin-top:12px">Datos de ejemplo: redes entrenadas en Keras con los 300 puntos del ejercicio 1.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="activs">
+  <div class="wrap">
+    <div class="kicker">Otras funciones de activación</div>
+    <h2>Las funciones de activación más usadas</h2>
+    <div id="acHost"></div>
+    <table class="t apretada" style="margin-top:6px;width:1700px;table-layout:fixed"><colgroup><col style="width:300px"><col style="width:690px"><col></colgroup>
+      <tr><th>Función</th><th>Qué hace con el número</th><th>Dónde se usa</th></tr>
+      <tr><td><strong>ReLU</strong></td><td>Entrega cero si es negativo, y el mismo número si es positivo</td><td>En las capas ocultas. Es la opción de partida</td></tr>
+      <tr><td><strong>Tangente hiperbólica</strong></td><td>Lo lleva a un valor entre −1 y 1</td><td>En las capas ocultas de algunas redes</td></tr>
+      <tr><td><strong>Sigmoide</strong></td><td>Lo lleva a un valor entre 0 y 1. Es la curva de la regresión logística</td><td>En la salida, cuando se predice sí o no: entrega una probabilidad</td></tr>
+      <tr><td><strong>Softmax</strong></td><td>Convierte varios números en probabilidades que suman 1</td><td>En la salida, cuando hay más de dos clases</td></tr>
+      <tr><td><strong>Ninguna</strong></td><td>Lo deja igual</td><td>En la salida, cuando se predice un número</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide ejercicio">
+  <div class="wrap">
+    <span class="badge">✏️ Ejercicio 2 · en el cuaderno · 7 minutos</span>
+    <h2>¿Una red sin función de activación puede seguir la onda?</h2>
+    <div class="ej">
+      <div><h3>El problema</h3><p style="font-size:35px">Un colega propone resolver la onda del ejercicio 1 con una red más grande y sin función de activación: primero una capa de 16 neuronas y, si no alcanza, tres capas de 16.</p></div>
+      <div class="ej-resp"><h3>Para responder</h3><p style="font-size:35px">¿Alguna de las dos sigue la onda? ¿Qué cambia al poner ReLU en la capa de 16 neuronas? Expliquen por qué.</p></div>
+    </div>
+    <div class="pista" style="margin-top:26px"><b>Pista</b><span>La función <code>entrenar_red</code> de la sección 3.2 recibe la lista de capas y la activación. Sin activación se escribe <code>None</code>. Comparen cada resultado con el de la regresión lineal del ejercicio 1.</span></div>
+  </div>
+</section>
+
+<section class="slide a" data-hook="sol1">
+  <div class="wrap">
+    <div class="kicker">Solución · ejercicio 2</div>
+    <h2>Sin función de activación, ni 48 neuronas en tres capas siguen la onda</h2>
+    <div class="g2 grow" style="grid-template-columns:1000px 1fr;gap:56px;align-items:start">
+      <div id="s1Host"></div>
+      <div>
+        <table class="t vivo" style="margin:0 0 16px">
+          <tr><th>Modelo</th><th class="r">R²</th></tr>
+          <tr><td>Regresión lineal (ejercicio 1)</td><td class="r"><b data-v="recta">0,024</b></td></tr>
+          <tr><td>16 neuronas, sin activación</td><td class="r"><b data-v="sin">0,023</b></td></tr>
+          <tr><td>Tres capas de 16, sin activación</td><td class="r"><b data-v="sin3">0,024</b></td></tr>
+          <tr><td>16 neuronas, con ReLU</td><td class="r"><b data-v="relu">0,963</b></td></tr>
+        </table>
+        <p class="xs">Las dos redes sin activación predicen la misma recta de la regresión lineal. Agregar neuronas o capas no sirve si todas calculan funciones lineales.</p>
+        <div class="note" style="margin-top:10px;padding:14px 26px"><p class="xs" style="margin:0">Lo que permite seguir una relación no lineal no es el tamaño de la red: es la función de activación.</p></div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,667 @@
+
+<!-- =============================================== PARTE 5 -->
+<section class="slide divider">
+  <div class="big" aria-hidden="true">05</div>
+  <div class="kick">Parte 5</div>
+  <h1>Una red en Keras, paso a paso</h1>
+  <p class="mins">Un caso real, de la tabla a la predicción, y cómo pedírselo a un asistente de IA · 25 minutos</p>
+</section>
+
+<section class="slide" data-hook="fila">
+  <div class="wrap">
+    <div class="kicker">Los datos del caso</div>
+    <h2>Cada fila es una paciente y su resultado</h2>
+    <div class="g2 grow" style="grid-template-columns:600px 1fr;gap:50px;align-items:start">
+      <div>
+        <div class="ticket" style="padding:22px 32px 24px">
+          <div class="tk-top"><span>Una fila = una paciente</span><span>fila 1</span></div>
+          <dl id="fiDl" class="tk-ecu grande"></dl>
+        </div>
+        <p class="xs" style="margin-top:20px">Son <strong><span data-v="n">768</span> mujeres</strong> de 21 años o más, de un estudio médico de Estados Unidos publicado en 1988. En <span data-v="pos">268</span> la prueba de diabetes dio positiva.</p>
+      </div>
+      <div>
+        <table class="t dicc" style="margin-top:0">
+          <tr><th>Columna</th><th>Qué es</th></tr>
+          <tr><td><code>embarazos</code></td><td>Número de embarazos</td></tr>
+          <tr><td><code>glucosa</code></td><td>Glucosa en la sangre tras una bebida azucarada</td></tr>
+          <tr><td><code>presion</code></td><td>Presión arterial diastólica, en mm Hg</td></tr>
+          <tr><td><code>pliegue</code></td><td>Grosor del pliegue de piel del brazo: mide la grasa corporal</td></tr>
+          <tr><td><code>insulina</code></td><td>Insulina en la sangre a las dos horas</td></tr>
+          <tr><td><code>imc</code></td><td>Índice de masa corporal: el peso frente a la estatura</td></tr>
+          <tr><td><code>antecedentes</code></td><td>Puntaje de antecedentes de diabetes en la familia</td></tr>
+          <tr><td><code>edad</code></td><td>Edad, en años</td></tr>
+          <tr><td><code>diabetes</code></td><td><strong>Lo que se quiere predecir</strong>: 1 si la prueba dio positiva, 0 si no</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="cargar">
+  <div class="wrap">
+    <div class="kicker">En el cuaderno · 5.1</div>
+    <h2>Cargar los datos, y mirarlos antes de usarlos</h2>
+<pre class="code" style="font-size:20px;margin-bottom:12px"><span class="t-c"># Leer la tabla desde GitHub</span>
+pacientes = pd.<span class="t-f">read_csv</span>(URL_DIABETES)
+<span class="t-c"># Filas y columnas</span>
+<span class="t-f">print</span>(pacientes.shape)
+<span class="t-c"># Las primeras cinco filas</span>
+pacientes.<span class="t-f">head</span>()</pre>
+    <div class="lbl">Salida</div>
+<pre class="out" style="font-size:21px;margin-bottom:8px">(768, 9)</pre>
+    <table class="t cabeza junta" style="margin-top:0" id="caTabla"></table>
+    <div class="g2" style="gap:44px;margin-top:14px;align-items:start">
+      <p class="xs" style="margin:0">Hay ceros que no pueden ser reales: una insulina de 0 quiere decir que no se midió. Pasa en <strong><span data-v="ins">374</span> filas</strong> con la insulina y en <span data-v="pli">227</span> con el pliegue.</p>
+      <div class="note hitl" style="margin:0;padding:16px 28px"><p class="xs" style="margin:0"><strong>Criterio humano.</strong> Hoy se dejan así. En un proyecto se tratan como datos faltantes (módulo 2).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="partir">
+  <div class="wrap">
+    <div class="kicker">En el cuaderno · 5.2</div>
+    <h2>Partir y estandarizar, antes de entrenar</h2>
+<pre class="code" style="font-size:19px;margin-bottom:10px">entradas = [<span class="t-s">'embarazos'</span>, <span class="t-s">'glucosa'</span>, <span class="t-s">'presion'</span>, <span class="t-s">'pliegue'</span>, <span class="t-s">'insulina'</span>, <span class="t-s">'imc'</span>, <span class="t-s">'antecedentes'</span>, <span class="t-s">'edad'</span>]
+X = pacientes[entradas]          <span class="t-c"># las ocho columnas de entrada</span>
+y = pacientes[<span class="t-s">'diabetes'</span>]        <span class="t-c"># lo que se quiere predecir: 1 = con diabetes</span>
+
+<span class="t-c"># 75 % para entrenar y 25 % para probar, con la misma proporción de diabetes en las dos partes</span>
+X_ent, X_pru, y_ent, y_pru = <span class="t-f">train_test_split</span>(X, y, test_size=<span class="t-n">0.25</span>, random_state=<span class="t-n">42</span>, stratify=y)
+
+escala = <span class="t-f">StandardScaler</span>().<span class="t-f">fit</span>(X_ent)     <span class="t-c"># la media y la desviación se calculan solo con el entrenamiento</span>
+Z_ent = escala.<span class="t-f">transform</span>(X_ent)          <span class="t-c"># cada columna queda con media 0 y desviación 1</span>
+Z_pru = escala.<span class="t-f">transform</span>(X_pru)
+<span class="t-f">print</span>(Z_ent.shape, Z_pru.shape)</pre>
+    <div class="lbl">Salida</div>
+<pre class="out" style="font-size:20px;margin-bottom:12px">(576, 8) (192, 8)</pre>
+    <div class="g2" style="gap:44px;align-items:start">
+      <p class="xs" style="margin:0"><strong>Por qué se estandariza.</strong> La insulina va de 0 a <span data-v="insMax">846</span> y los antecedentes, de <span data-v="antMin">0,1</span> a <span data-v="antMax">2,4</span>. La red corrige todos los pesos con pasos del mismo tamaño: con escalas tan distintas, aprende mal.</p>
+      <div class="note" style="margin:0;padding:16px 28px"><p class="xs" style="margin:0">Sin estandarizar, la red de esta clase acierta <strong><span data-v="sin">0,677</span></strong> en prueba. Estandarizada, <strong><span data-v="con">0,729</span></strong>. Vale para cualquier red: las entradas siempre se estandarizan.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="wrap">
+    <div class="kicker">La herramienta</div>
+    <h2>Keras: la librería para armar redes neuronales, capa por capa</h2>
+    <div class="g2 grow" style="grid-template-columns:1fr 1fr;gap:60px;align-items:start">
+      <div>
+        <p class="sm"><strong>Keras</strong> es una librería de Python para construir y entrenar redes neuronales. La mantiene Google y ya viene instalada en Colab.</p>
+        <p class="sm">En scikit-learn el modelo viene armado: se elige y se entrena. En Keras <strong>la red se arma</strong>: la persona decide cuántas capas tiene, cuántas neuronas y qué función de activación.</p>
+        <p class="xs">Keras funciona sobre TensorFlow, que es la librería que hace las cuentas y usa la GPU. La otra librería muy usada para redes es PyTorch: las ideas son las mismas.</p>
+      </div>
+      <div>
+        <div class="lbl" style="margin-bottom:10px">Una red en Keras se escribe en cuatro pasos</div>
+        <ol class="entrar">
+          <li><span class="n">1</span><div><strong>Definir</strong> la red: qué capas tiene. <code>Sequential</code>, <code>Dense</code></div></li>
+          <li><span class="n">2</span><div><strong>Compilar</strong>: con qué pérdida y qué método va a aprender. <code>compile</code></div></li>
+          <li><span class="n">3</span><div><strong>Entrenar</strong> con los datos. <code>fit</code></div></li>
+          <li><span class="n">4</span><div><strong>Evaluar y predecir</strong> con datos nuevos. <code>evaluate</code>, <code>predict</code></div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="redKeras">
+  <div class="wrap">
+    <div class="kicker">En el cuaderno · 5.3 · paso 1</div>
+    <h2>Definir la red: una línea por capa</h2>
+    <div class="g2 grow" style="grid-template-columns:1210px 1fr;gap:36px;align-items:start">
+      <div>
+<pre class="code" style="font-size:20px;margin-bottom:16px">keras.utils.<span class="t-f">set_random_seed</span>(<span class="t-n">42</span>)                  <span class="t-c"># los mismos pesos iniciales para todos</span>
+red = keras.<span class="t-f">Sequential</span>([
+    keras.<span class="t-f">Input</span>(shape=(<span class="t-n">8</span>,)),                     <span class="t-c"># ocho entradas: una por columna</span>
+    layers.<span class="t-f">Dense</span>(<span class="t-n">16</span>, activation=<span class="t-s">'relu'</span>),         <span class="t-c"># primera capa oculta: 16 neuronas con ReLU</span>
+    layers.<span class="t-f">Dense</span>(<span class="t-n">8</span>, activation=<span class="t-s">'relu'</span>),          <span class="t-c"># segunda capa oculta: 8 neuronas con ReLU</span>
+    layers.<span class="t-f">Dense</span>(<span class="t-n">1</span>, activation=<span class="t-s">'sigmoid'</span>),       <span class="t-c"># capa de salida: una probabilidad entre 0 y 1</span>
+])
+red.<span class="t-f">summary</span>()</pre>
+        <table class="t apretada" style="margin-top:0">
+          <tr><td><code>Sequential</code></td><td>Las capas van una detrás de otra, en el orden en que se escriben</td></tr>
+          <tr><td><code>Input(shape=(8,))</code></td><td>Cada fila trae ocho entradas: una por columna</td></tr>
+          <tr><td><code>Dense(16, activation='relu')</code></td><td>Una capa densa de 16 neuronas con ReLU</td></tr>
+          <tr><td><code>Dense(1, activation='sigmoid')</code></td><td>La salida: una probabilidad, porque se predice sí o no</td></tr>
+        </table>
+      </div>
+      <div id="rkHost"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="resumen">
+  <div class="wrap">
+    <div class="kicker">En el cuaderno · 5.3 · la salida</div>
+    <h2>El resumen de la red dice cuántos parámetros va a aprender</h2>
+    <div class="g2 grow" style="grid-template-columns:760px 1fr;gap:56px;align-items:start">
+      <div>
+        <div class="lbl">Salida de red.summary(), resumida</div>
+<pre class="out" style="font-size:24px;margin-bottom:16px">Layer (type)       Output Shape    Param #
+dense (Dense)      (None, 16)          144
+dense_1 (Dense)    (None, 8)           136
+dense_2 (Dense)    (None, 1)             9
+
+Total params: <span data-v="par">289</span></pre>
+        <p class="xs"><code>None</code> es el número de filas: la red acepta cualquier cantidad. El segundo número es cuántas neuronas tiene la capa.</p>
+      </div>
+      <div>
+        <table class="t vivo" style="margin:0 0 16px">
+          <tr><th>Capa</th><th>La cuenta</th><th class="r">Parámetros</th></tr>
+          <tr><td>Primera oculta</td><td>8 entradas × 16 neuronas + 16 sesgos</td><td class="r"><b>144</b></td></tr>
+          <tr><td>Segunda oculta</td><td>16 × 8 + 8 sesgos</td><td class="r"><b>136</b></td></tr>
+          <tr><td>Salida</td><td>8 × 1 + 1 sesgo</td><td class="r"><b>9</b></td></tr>
+        </table>
+        <div class="formula" style="font-size:27px;margin-bottom:14px">parámetros = entradas × neuronas + neuronas<small>Vale para cualquier capa densa.</small></div>
+        <div class="note" style="margin:0;padding:14px 26px"><p class="xs" style="margin:0">Compare siempre los parámetros con las filas de entrenamiento: aquí son <span data-v="par">289</span> y <span data-v="ent">576</span>. Una red con muchos más parámetros que filas puede memorizarlas. Es el riesgo de la parte 6.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="wrap">
+    <div class="kicker">En el cuaderno · 5.4 · pasos 2 y 3</div>
+    <h2>Compilar y entrenar: cómo va a aprender la red</h2>
+<pre class="code" style="font-size:20px;margin-bottom:14px">red.<span class="t-f">compile</span>(optimizer=<span class="t-s">'adam'</span>,                    <span class="t-c"># el método que corrige los pesos</span>
+            loss=<span class="t-s">'binary_crossentropy'</span>,          <span class="t-c"># el error que se mide cuando la respuesta es sí o no</span>
+            metrics=[<span class="t-s">'accuracy'</span>])                <span class="t-c"># además del error, que informe el acierto</span>
+historia = red.<span class="t-f">fit</span>(Z_ent, y_ent,
+                   epochs=<span class="t-n">100</span>,                   <span class="t-c"># recorre los datos de entrenamiento 100 veces</span>
+                   batch_size=<span class="t-n">32</span>,                <span class="t-c"># corrige los pesos cada 32 pacientes</span>
+                   validation_split=<span class="t-n">0.2</span>,         <span class="t-c"># aparta el último 20 % para vigilar el entrenamiento</span>
+                   verbose=<span class="t-n">0</span>)                    <span class="t-c"># sin imprimir cada época</span></pre>
+    <table class="t apretada" style="margin-top:0;width:1700px;table-layout:fixed"><colgroup><col style="width:400px"><col></colgroup>
+      <tr><td><code>optimizer='adam'</code></td><td>El método de descenso del gradiente. Adam ajusta solo la tasa de aprendizaje: es la opción de partida</td></tr>
+      <tr><td><code>loss</code></td><td>La función de pérdida. Para una respuesta de sí o no, la entropía cruzada binaria</td></tr>
+      <tr><td><code>epochs=100</code></td><td>Cuántas pasadas completas da por los datos de entrenamiento</td></tr>
+      <tr><td><code>batch_size=32</code></td><td>Cuántas filas mira antes de cada corrección de los pesos</td></tr>
+      <tr><td><code>validation_split=0.2</code></td><td>Aparta 116 pacientes de las 576: la red no aprende de ellas, sirven para vigilar cómo va</td></tr>
+      <tr><td><code>historia</code></td><td>Lo que devuelve <code>fit</code>: el error y el acierto de cada época. Con eso se dibujan las curvas</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-hook="evaluar">
+  <div class="wrap">
+    <div class="kicker">En el cuaderno · 5.5 · paso 4</div>
+    <h2>Evaluar con datos de prueba y predecir</h2>
+<pre class="code" style="font-size:21px;margin-bottom:14px">error, acierto = red.<span class="t-f">evaluate</span>(Z_pru, y_pru, verbose=<span class="t-n">0</span>)     <span class="t-c"># el error y el acierto con pacientes que la red no vio</span>
+<span class="t-f">print</span>(<span class="t-s">'Acierto en prueba:'</span>, <span class="t-f">round</span>(acierto, <span class="t-n">3</span>))
+
+prob = red.<span class="t-f">predict</span>(Z_pru[:<span class="t-n">5</span>], verbose=<span class="t-n">0</span>).<span class="t-f">ravel</span>()           <span class="t-c"># la probabilidad de diabetes de cinco pacientes</span>
+<span class="t-f">print</span>(<span class="t-s">'Probabilidad:'</span>, prob.<span class="t-f">round</span>(<span class="t-n">2</span>))
+<span class="t-f">print</span>(<span class="t-s">'Predicción:  '</span>, (prob &gt; <span class="t-n">0.5</span>).<span class="t-f">astype</span>(int))           <span class="t-c"># con el umbral de 0,5</span>
+<span class="t-f">print</span>(<span class="t-s">'Real:        '</span>, y_pru[:<span class="t-n">5</span>].values)</pre>
+    <div class="g2" style="grid-template-columns:700px 1fr;gap:48px;align-items:start">
+      <div>
+        <div class="lbl">Salida</div>
+<pre class="out" id="evOut" style="font-size:23px;margin:0"></pre>
+      </div>
+      <div>
+        <p class="xs">La red acierta <strong><span data-v="pru">0,729</span></strong> con las <span data-v="npru">192</span> pacientes de prueba, que no vio al entrenar. Decir siempre «no» acertaría <span data-v="base">0,651</span>: esa es la referencia mínima.</p>
+        <p class="xs" style="margin-bottom:0"><code>predict</code> entrega una <strong>probabilidad</strong> por paciente. Con el umbral de 0,5 se convierte en sí o no. La primera paciente tenía diabetes y recibió <span data-v="p0">0,45</span>: con ese umbral, la red se equivoca. El umbral lo decide la persona, como en el módulo 3.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="wrap">
+    <div class="kicker">Human in the loop · pedirle la red a un asistente de IA</div>
+    <h2>Cómo pedirle una red a un asistente de IA</h2>
+    <div class="g2 grow" style="grid-template-columns:960px 1fr;gap:50px;align-items:start">
+      <div class="prompt chico">
+        <p class="pp p1"><b>Los datos</b>Tengo la tabla <code>pacientes</code>, con ocho columnas numéricas de un examen médico y la columna <code>diabetes</code> (1 o 0), que quiero predecir.</p>
+        <p class="pp p2"><b>La preparación</b>Separa 25 % para prueba, con la misma proporción de diabetes. Estandariza las entradas usando solo el entrenamiento.</p>
+        <p class="pp p3"><b>La red</b>Arma en Keras un perceptrón multicapa: dos capas ocultas de 16 y 8 neuronas con ReLU, y una neurona de salida con sigmoide.</p>
+        <p class="pp p4"><b>El entrenamiento</b>Pérdida <code>binary_crossentropy</code>, optimizador <code>adam</code>, 100 épocas, lotes de 32 y 20 % de validación. Fija la semilla.</p>
+        <p class="pp p5"><b>Lo que quiero ver</b>Las curvas de error de entrenamiento y validación, y el acierto en prueba.</p>
+      </div>
+      <div>
+        <div class="lbl" style="margin-bottom:8px">Qué revisar en lo que devuelve</div>
+        <ul class="lista" style="margin:0 0 14px">
+          <li class="xs">¿Estandarizó usando solo el entrenamiento?</li>
+          <li class="xs">¿La capa de salida y la pérdida corresponden a lo que se predice?</li>
+          <li class="xs">¿Apartó datos de validación?</li>
+          <li class="xs">¿Midió el acierto con datos de prueba, y no con los de entrenamiento?</li>
+        </ul>
+        <div class="note hitl" style="margin:0;padding:16px 28px"><p class="xs" style="margin:0"><strong>Criterio humano.</strong> «Hazme una red neuronal» deja todas las decisiones al asistente. Para escribir esta instrucción hay que saber qué es una capa, una activación y una pérdida.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================== PARTE 6 -->
+<section class="slide divider">
+  <div class="big" aria-hidden="true">06</div>
+  <div class="kick">Parte 6</div>
+  <h1>Las curvas de error y el sobreajuste</h1>
+  <p class="mins">Cómo se leen las curvas, cómo se ve el sobreajuste y cómo se detecta · 25 minutos</p>
+</section>
+
+<section class="slide" data-hook="curvaBase">
+  <div class="wrap">
+    <div class="kicker">En el cuaderno · 6.1</div>
+    <h2>La curva de error se lee comparando dos líneas</h2>
+<pre class="code" style="font-size:20px;margin-bottom:14px"><span class="t-k">def</span> <span class="t-f">dibujar_curvas</span>(historia):
+    h = historia.history                               <span class="t-c"># el error de cada época, guardado por fit</span>
+    epocas = <span class="t-f">range</span>(<span class="t-n">1</span>, <span class="t-f">len</span>(h[<span class="t-s">'loss'</span>]) + <span class="t-n">1</span>)
+    plt.<span class="t-f">plot</span>(epocas, h[<span class="t-s">'loss'</span>], label=<span class="t-s">'entrenamiento'</span>)         <span class="t-c"># filas con las que se corrigen los pesos</span>
+    plt.<span class="t-f">plot</span>(epocas, h[<span class="t-s">'val_loss'</span>], label=<span class="t-s">'validación'</span>)        <span class="t-c"># filas apartadas: la red no aprende de ellas</span>
+    plt.<span class="t-f">xlabel</span>(<span class="t-s">'época'</span>); plt.<span class="t-f">ylabel</span>(<span class="t-s">'error (pérdida)'</span>); plt.<span class="t-f">legend</span>(); plt.<span class="t-f">show</span>()
+
+<span class="t-f">dibujar_curvas</span>(historia)</pre>
+    <div class="g2" style="grid-template-columns:900px 1fr;gap:50px;align-items:start">
+      <div id="cbHost"></div>
+      <div>
+        <p class="xs" style="margin-top:6px"><strong>Entrenamiento:</strong> el error con las filas que la red usa para corregir sus pesos. Casi siempre baja.</p>
+        <p class="xs"><strong>Validación:</strong> el error con las filas apartadas. Dice cómo le irá a la red con datos nuevos.</p>
+        <div class="note" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0">Aquí las dos bajan juntas y se aplanan: de <span data-v="e1">0,78</span> a <span data-v="e100">0,41</span> en entrenamiento y de <span data-v="v1">0,73</span> a <span data-v="v100">0,39</span> en validación. La red aprendió, y lo aprendido sirve para filas que no vio.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide ejercicio">
+  <div class="wrap">
+    <span class="badge">✏️ Ejercicio 3 · en el cuaderno · 8 minutos</span>
+    <h2>Una red más grande y con más épocas, ¿predice mejor?</h2>
+    <div class="ej">
+      <div><h3>El problema</h3><p style="font-size:35px">La red de la sección 5 tiene 289 parámetros y se entrenó 100 épocas.</p><p style="font-size:35px">Armen una con dos capas ocultas de 64 neuronas y entrénenla 300 épocas con los mismos datos.</p></div>
+      <div class="ej-resp"><h3>Para responder</h3><p style="font-size:35px">¿Qué acierto logra en entrenamiento, en validación y en prueba? ¿Qué pasa con las dos curvas de error a lo largo de las épocas? ¿Usarían esta red?</p></div>
+    </div>
+    <div class="pista" style="margin-top:26px"><b>Pista</b><span>La función <code>crear_red</code> de la sección 5.6 recibe la lista de capas. Miren las curvas con <code>dibujar_curvas</code> antes de mirar el acierto.</span></div>
+  </div>
+</section>
+
+<section class="slide a" data-hook="sol3">
+  <div class="wrap">
+    <div class="kicker">Solución · ejercicio 3</div>
+    <h2>No: acierta todo en entrenamiento y predice peor a pacientes nuevas</h2>
+    <div class="g2 grow" style="grid-template-columns:960px 1fr;gap:52px;align-items:start">
+      <div id="s3Host"></div>
+      <div>
+        <table class="t vivo" style="margin:0 0 14px">
+          <tr><th></th><th class="r">Sección 5</th><th class="r">Red grande</th></tr>
+          <tr><td>Parámetros</td><td class="r"><span data-v="bPar">289</span></td><td class="r"><b data-v="gPar">4.801</b></td></tr>
+          <tr><td>Acierto en entrenamiento</td><td class="r"><span data-v="bEnt">0,807</span></td><td class="r"><b data-v="gEnt">1,000</b></td></tr>
+          <tr><td>Acierto en validación</td><td class="r"><span data-v="bVal">0,828</span></td><td class="r"><b data-v="gVal">0,802</b></td></tr>
+          <tr><td>Acierto en prueba</td><td class="r"><span data-v="bPru">0,729</span></td><td class="r"><b data-v="gPru">0,698</b></td></tr>
+        </table>
+        <p class="xs">Hasta la época <span data-v="mejor">75</span>, las dos curvas bajan. Desde ahí, el error de entrenamiento sigue bajando hasta casi cero y el de validación sube hasta <span data-v="vFin">0,79</span>.</p>
+        <div class="note" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0">La red tiene <span data-v="gPar">4.801</span> parámetros y <span data-v="nApr">460</span> pacientes para aprender: le alcanza para memorizar cada fila. Eso es <strong>sobreajuste</strong> (<em>overfitting</em>).</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="curvas">
+  <div class="wrap">
+    <div class="kicker">Cómo leer cualquier curva de error</div>
+    <h2>Las tres formas de una curva de error</h2>
+    <div class="g2 grow" style="grid-template-columns:960px 1fr;gap:52px;align-items:start">
+      <div>
+        <div id="cvBtns" class="btns" style="margin-bottom:10px"></div>
+        <div id="cvHost"></div>
+      </div>
+      <div>
+        <p class="xs" style="min-height:330px;margin-top:8px" id="cvTxt"></p>
+        <div class="note" style="margin:0;padding:14px 26px"><p class="xs" style="margin:0">Estas formas aparecen con cualquier red y cualquier tabla. Por eso siempre se apartan datos de validación y se dibujan las dos curvas.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="parada">
+  <div class="wrap">
+    <div class="kicker">En el cuaderno · 6.2</div>
+    <h2>Parar a tiempo: la parada temprana</h2>
+<pre class="code" style="font-size:21px;margin-bottom:18px">parada = keras.callbacks.<span class="t-f">EarlyStopping</span>(
+    monitor=<span class="t-s">'val_loss'</span>,             <span class="t-c"># vigila el error de validación</span>
+    patience=<span class="t-n">20</span>,                    <span class="t-c"># si pasan 20 épocas sin mejorar, detiene el entrenamiento</span>
+    restore_best_weights=<span class="t-k">True</span>)      <span class="t-c"># y deja la red con los pesos de la mejor época</span></pre>
+    <div class="g2 grow" style="grid-template-columns:1fr 800px;gap:52px;align-items:start">
+      <div>
+        <p class="xs">La <strong>parada temprana</strong> (<em>early stopping</em>) vigila el error de validación en cada época. Si pasan varias épocas sin que mejore, detiene el entrenamiento y deja la red con los pesos de la mejor época.</p>
+        <p class="xs"><code>patience</code> es la paciencia: cuántas épocas espera antes de detenerse. Con muy poca, se detiene por una subida pasajera.</p>
+        <div class="note" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0">Otras formas de controlar el sobreajuste: una red más pequeña, más datos y las técnicas de regularización, que vemos mañana.</p></div>
+      </div>
+      <div id="paHost"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide ejercicio">
+  <div class="wrap">
+    <span class="badge">✏️ Ejercicio 4 · en el cuaderno · 8 minutos</span>
+    <h2>¿En qué época había que detenerse, y qué modelo predice mejor?</h2>
+    <div class="ej">
+      <div><h3>El problema</h3><p style="font-size:33px">La red grande siguió entrenando después de que el error de validación dejó de bajar.</p><p style="font-size:33px">Encuentren la época con el menor error de validación y entrenen la red de nuevo con parada temprana. Después comparen su acierto en prueba con el de una regresión logística y un bosque aleatorio.</p></div>
+      <div class="ej-resp"><h3>Para responder</h3><p style="font-size:33px">¿En qué época se detuvo y cuál fue la mejor? ¿Cuál de los tres modelos predice mejor a las pacientes de prueba? ¿La diferencia es grande?</p></div>
+    </div>
+    <div class="pista" style="margin-top:22px"><b>Pista</b><span>La sección 6.2 define la parada temprana: se pasa a <code>fit</code> en <code>callbacks</code>. La logística se entrena con los datos estandarizados; el bosque no lo necesita.</span></div>
+  </div>
+</section>
+
+<section class="slide a" data-hook="sol4">
+  <div class="wrap">
+    <div class="kicker">Solución · ejercicio 4</div>
+    <h2>Con parada temprana, la red empata con la logística y el bosque</h2>
+    <div class="g2 grow" style="grid-template-columns:940px 1fr;gap:56px;align-items:start">
+      <div id="s4Host"></div>
+      <div>
+        <p class="xs" style="margin-top:8px">El entrenamiento se detuvo en la época <strong><span data-v="paro">95</span></strong> y la red quedó con los pesos de la época <strong><span data-v="mejor">75</span></strong>, la de menor error de validación.</p>
+        <p class="xs">Entre el mejor y el peor de los tres modelos hay <strong><span data-v="dif">5</span> pacientes</strong> de diferencia, de <span data-v="npru">192</span>. No alcanza para decir que uno predice mejor.</p>
+        <div class="note" style="margin-top:8px;padding:16px 28px"><p class="xs" style="margin:0"><strong>En tablas pequeñas, una red bien entrenada suele empatar con los modelos del módulo 3.</strong> La red saca ventaja con muchos más datos y con señales, texto o imágenes. Por eso se compara siempre antes de elegir.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================== PARTE 7 -->
+<section class="slide divider">
+  <div class="big" aria-hidden="true">07</div>
+  <div class="kick">Parte 7</div>
+  <h1>Una red para imágenes</h1>
+  <p class="mins">Qué es una imagen para una red, cómo se configura la entrada y qué tanto acierta · 35 minutos</p>
+</section>
+
+<section class="slide" data-hook="pixeles">
+  <div class="wrap">
+    <div class="kicker">Qué es una imagen para un modelo</div>
+    <h2>Una imagen es una tabla de números</h2>
+    <div class="g2 grow" style="grid-template-columns:1000px 1fr;gap:56px;align-items:start">
+      <div id="pxHost"></div>
+      <div>
+        <p class="sm" style="margin-top:8px">Una imagen en blanco y negro es una cuadrícula de <strong>píxeles</strong>. Cada píxel guarda un número: 0 es negro, 255 es blanco y los valores intermedios son grises.</p>
+        <p class="xs">Esta imagen tiene 28 filas y 28 columnas de píxeles: son <strong>784 números</strong>. Hagan clic sobre la imagen para mirar otra zona.</p>
+        <div class="note" style="margin-top:10px;padding:16px 26px"><p class="xs" style="margin:0">Pasa con cualquier imagen: la foto de un núcleo de roca, la radiografía de una soldadura o la cámara de una planta. Una imagen a color guarda tres números por píxel: rojo, verde y azul.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="aplanar" data-steps="3">
+  <div class="wrap">
+    <div class="kicker">Cómo se configura la entrada</div>
+    <div class="pasos"><span class="pasos-txt">Paso 0 de 3</span><i></i><i></i><i></i></div>
+    <h2>Configurar la entrada: aplanar y escalar la imagen</h2>
+    <div class="g2 grow" style="grid-template-columns:1040px 1fr;gap:50px;align-items:center">
+      <div id="apHost"></div>
+      <div class="caps side angosta" style="height:540px">
+        <p class="c0">Una capa densa recibe <strong>una fila de números</strong>, como las filas de una tabla.<br><br>Una imagen es una cuadrícula. Para entrar a la red hay que convertirla en una fila.</p>
+        <p class="c1"><strong>1 · Aplanar.</strong> Las 28 filas de píxeles se ponen una después de otra.<br><br>La imagen queda como una sola fila de 784 columnas: cada píxel es una columna, igual que la glucosa o la edad en la tabla de pacientes.</p>
+        <p class="c2"><strong>2 · Escalar.</strong> Los píxeles van de 0 a 255. Se dividen entre 255 para que queden entre 0 y 1.<br><br>Es la misma razón por la que se estandarizó la tabla de diabetes: con números grandes, la red aprende mal.</p>
+        <p class="c3">La <strong>capa de entrada</strong> tiene entonces 784 entradas. En Keras: <code>keras.Input(shape=(784,))</code>.<br><br>Con otra imagen cambia el número: una foto de 100 × 100 píxeles son 10.000 entradas, y a color, 30.000.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="mnistCaso">
+  <div class="wrap">
+    <div class="kicker">Los datos del caso</div>
+    <h2>MNIST: <span data-v="tot">70.000</span> dígitos escritos a mano</h2>
+    <div class="g2 grow" style="grid-template-columns:960px 1fr;gap:56px;align-items:start">
+      <div>
+        <div id="mcHost" style="display:grid;grid-template-columns:repeat(10,86px);gap:14px 10px;margin-top:8px"></div>
+        <p class="xs" style="margin-top:22px"><strong>Cada fila es una imagen</strong> de 28 × 28 píxeles con su respuesta: el dígito que la persona escribió, de 0 a 9. Arriba hay veinte, con la respuesta debajo.</p>
+        <p class="xs" style="margin-bottom:0"><strong>La pregunta:</strong> ¿qué dígito es? Son diez clases, así que la capa de salida tendrá diez neuronas con softmax.</p>
+      </div>
+      <div>
+        <p class="xs" style="margin-top:8px">Los escribieron empleados de la oficina del censo y estudiantes de Estados Unidos. Se reunieron en los años noventa para enseñar a las máquinas a leer códigos postales y cheques.</p>
+        <p class="xs">Hay <strong><span data-v="ent">60.000</span></strong> imágenes para entrenar y <strong><span data-v="pru">10.000</span></strong> para probar. Es el conjunto de datos más usado para enseñar y comparar redes neuronales.</p>
+        <div class="note" style="margin-top:10px;padding:16px 26px"><p class="xs" style="margin:0">El método es el mismo para cualquier clasificación de imágenes: tipos de roca en fotos de núcleos, piezas con defecto o sin defecto, etiquetas leídas por una cámara.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="mnistCargar">
+  <div class="wrap">
+    <div class="kicker">En el cuaderno · 7.1</div>
+    <h2>Cargar las imágenes</h2>
+<pre class="code" style="font-size:22px;margin-bottom:14px"><span class="t-c"># Keras trae MNIST: 60.000 imágenes para entrenar y 10.000 para probar</span>
+(img_ent, dig_ent), (img_pru, dig_pru) = keras.datasets.mnist.<span class="t-f">load_data</span>()
+
+<span class="t-f">print</span>(img_ent.shape, img_pru.shape)    <span class="t-c"># cuántas imágenes, y su alto y su ancho en píxeles</span>
+<span class="t-f">print</span>(dig_ent[:<span class="t-n">10</span>])                    <span class="t-c"># la respuesta de las diez primeras: qué dígito es</span></pre>
+    <div class="g2" style="grid-template-columns:760px 1fr;gap:48px;align-items:start">
+      <div>
+        <div class="lbl">Salida</div>
+<pre class="out" id="m1Out" style="font-size:23px;margin:0"></pre>
+      </div>
+      <div>
+        <p class="xs">Keras ya trae MNIST: lo descarga la primera vez. No hay archivo que leer.</p>
+        <p class="xs"><code>img_ent</code> tiene tres medidas: <span data-v="ent">60.000</span> imágenes, 28 filas y 28 columnas de píxeles. <code>dig_ent</code> es la respuesta de cada una: la primera imagen es un 5.</p>
+        <div class="note" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0">Las imágenes de prueba ya vienen apartadas: son <span data-v="pru">10.000</span> que la red no ve al entrenar.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="mnistEntrada">
+  <div class="wrap">
+    <div class="kicker">En el cuaderno · 7.3</div>
+    <h2>Configurar la entrada en el código</h2>
+<pre class="code" style="font-size:22px;margin-bottom:14px"><span class="t-c"># Aplanar: cada imagen de 28 x 28 pasa a ser una fila de 784 columnas</span>
+P_ent = img_ent.<span class="t-f">reshape</span>(<span class="t-n">60000</span>, <span class="t-n">784</span>)
+P_pru = img_pru.<span class="t-f">reshape</span>(<span class="t-n">10000</span>, <span class="t-n">784</span>)
+
+<span class="t-c"># Escalar: los píxeles van de 0 a 255; al dividir entre 255 quedan entre 0 y 1</span>
+P_ent = P_ent / <span class="t-n">255</span>
+P_pru = P_pru / <span class="t-n">255</span>
+
+<span class="t-f">print</span>(P_ent.shape, P_ent.<span class="t-f">min</span>(), P_ent.<span class="t-f">max</span>())</pre>
+    <div class="g2" style="grid-template-columns:760px 1fr;gap:48px;align-items:start">
+      <div>
+        <div class="lbl">Salida</div>
+<pre class="out" id="m3Out" style="font-size:23px;margin:0"></pre>
+      </div>
+      <div>
+        <p class="xs"><code>reshape</code> cambia la forma de la tabla sin tocar los números: de 28 × 28 por imagen a una fila de 784.</p>
+        <p class="xs" style="margin-bottom:0">La salida confirma las dos cosas: cada imagen es una fila de 784 columnas, y los valores van de 0 a 1.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="mnistRed">
+  <div class="wrap">
+    <div class="kicker">En el cuaderno · 7.4</div>
+    <h2>La red: 784 entradas, 128 neuronas y 10 salidas</h2>
+<pre class="code" style="font-size:19px;margin-bottom:12px">keras.utils.<span class="t-f">set_random_seed</span>(<span class="t-n">42</span>)
+red_img = keras.<span class="t-f">Sequential</span>([
+    keras.<span class="t-f">Input</span>(shape=(<span class="t-n">784</span>,)),                  <span class="t-c"># 784 entradas: una por píxel</span>
+    layers.<span class="t-f">Dense</span>(<span class="t-n">128</span>, activation=<span class="t-s">'relu'</span>),       <span class="t-c"># una capa oculta de 128 neuronas con ReLU</span>
+    layers.<span class="t-f">Dense</span>(<span class="t-n">10</span>, activation=<span class="t-s">'softmax'</span>),     <span class="t-c"># 10 salidas: una probabilidad por dígito</span>
+])
+red_img.<span class="t-f">compile</span>(optimizer=<span class="t-s">'adam'</span>,
+                loss=<span class="t-s">'sparse_categorical_crossentropy'</span>,    <span class="t-c"># la respuesta es una de varias clases</span>
+                metrics=[<span class="t-s">'accuracy'</span>])
+historia_img = red_img.<span class="t-f">fit</span>(P_ent, dig_ent, epochs=<span class="t-n">5</span>, batch_size=<span class="t-n">128</span>,
+                           validation_split=<span class="t-n">0.1</span>, verbose=<span class="t-n">0</span>)
+
+error, acierto = red_img.<span class="t-f">evaluate</span>(P_pru, dig_pru, verbose=<span class="t-n">0</span>)
+<span class="t-f">print</span>(<span class="t-s">'Parámetros:'</span>, red_img.<span class="t-f">count_params</span>())
+<span class="t-f">print</span>(<span class="t-s">'Acierto en prueba:'</span>, <span class="t-f">round</span>(acierto, <span class="t-n">3</span>))</pre>
+    <div class="g2" style="grid-template-columns:520px 1fr;gap:48px;align-items:start">
+      <div>
+        <div class="lbl">Salida</div>
+<pre class="out" id="m4Out" style="font-size:22px;margin:0"></pre>
+      </div>
+      <div>
+        <p class="xs">Son las tres decisiones de la parte 4: una entrada por píxel, una capa oculta con ReLU, y una salida de diez neuronas con softmax porque se predice una de varias clases.</p>
+        <p class="xs" style="margin-bottom:0">Tiene <strong><span data-v="par">101.770</span> parámetros</strong>: <span data-v="oculta">100.480</span> en la capa oculta y <span data-v="salida">1.290</span> en la salida. La red de diabetes tenía <span data-v="antes">289</span>. Con imágenes, las redes crecen rápido: por eso la GPU.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-hook="mnistPred">
+  <div class="wrap">
+    <div class="kicker">En el cuaderno · 7.5</div>
+    <h2>La red entrega diez probabilidades por imagen</h2>
+<pre class="code" style="font-size:21px;margin-bottom:16px">prob = red_img.<span class="t-f">predict</span>(P_pru[:<span class="t-n">1</span>], verbose=<span class="t-n">0</span>)[<span class="t-n">0</span>]    <span class="t-c"># diez probabilidades: una por dígito</span>
+<span class="t-f">print</span>(prob.<span class="t-f">round</span>(<span class="t-n">2</span>))
+<span class="t-f">print</span>(<span class="t-s">'La red dice:'</span>, prob.<span class="t-f">argmax</span>(), <span class="t-s">'| Era:'</span>, dig_pru[<span class="t-n">0</span>])</pre>
+    <div class="g2 grow" style="grid-template-columns:960px 1fr;gap:52px;align-items:start">
+      <div>
+        <div id="mpBtns" class="btns" style="margin-bottom:14px"></div>
+        <div style="display:flex;gap:36px;align-items:center"><div id="mpImg"></div><div id="mpHost"></div></div>
+      </div>
+      <div>
+        <p class="xs" style="min-height:130px;margin-top:8px" id="mpTxt"></p>
+        <p class="xs">La predicción es el dígito con la mayor probabilidad. La red acierta <strong><span data-v="pru">0,973</span></strong>: se equivoca en <strong><span data-v="err">267</span></strong> de las <span data-v="n">10.000</span> imágenes de prueba.</p>
+        <div class="note hitl" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0"><strong>Criterio humano.</strong> Una probabilidad baja avisa que la red duda. Esos casos se pueden enviar a revisión de una persona.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide ejercicio">
+  <div class="wrap">
+    <span class="badge">✏️ Ejercicio 5 · en el cuaderno · 8 minutos</span>
+    <h2>¿Qué pasa si la tasa de aprendizaje es muy baja o muy alta?</h2>
+    <div class="ej">
+      <div><h3>El problema</h3><p style="font-size:33px">La red de la sección 7.4 corrige sus pesos con una tasa de aprendizaje de 0,001.</p><p style="font-size:33px">Entrenen la misma red con una tasa de 0,00001 y con una de 0,5, cinco épocas cada una.</p></div>
+      <div class="ej-resp"><h3>Para responder</h3><p style="font-size:33px">¿Qué acierto logra cada una en prueba? ¿Cómo baja el error época por época en cada caso? ¿Cuál escogerían?</p></div>
+    </div>
+    <div class="pista" style="margin-top:22px"><b>Pista</b><span>La función <code>crear_red_img</code> de la sección 7.6 recibe la tasa. Guarden la historia de cada entrenamiento y dibujen las tres pérdidas en el mismo gráfico.</span></div>
+  </div>
+</section>
+
+<section class="slide a" data-hook="solTasa">
+  <div class="wrap">
+    <div class="kicker">Solución · ejercicio 5</div>
+    <h2>Tasa muy baja: aprende lento. Muy alta: no aprende</h2>
+    <div class="g2 grow" style="grid-template-columns:900px 1fr;gap:52px;align-items:start">
+      <div id="stHost"></div>
+      <div>
+        <table class="t apretada" id="stTabla" style="margin-top:4px"></table>
+        <p class="xs" style="margin-top:16px">Con la tasa más baja, el error baja en cada época, pero tan despacio que cinco épocas no alcanzan. Con la más alta, los pasos son tan largos que la red se pasa del mínimo, como en el valle del error: acierta <span data-v="alta">0,097</span>, lo mismo que adivinar entre diez dígitos.</p>
+        <div class="note" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0">Vale para cualquier red. Si el error baja muy lento, la tasa es baja; si no baja o salta, es alta. Se empieza con 0,001 y se prueba diez veces más y diez veces menos.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide ejercicio">
+  <div class="wrap">
+    <span class="badge">✏️ Ejercicio 6 · en el cuaderno · 8 minutos</span>
+    <h2>¿Cuántas neuronas necesita la red para leer los dígitos?</h2>
+    <div class="ej">
+      <div><h3>El problema</h3><p style="font-size:33px">Prueben cuatro arquitecturas con las mismas imágenes y las mismas cinco épocas: una capa de 8 neuronas, una de 32, una de 128, y dos capas de 256 y 128.</p></div>
+      <div class="ej-resp"><h3>Para responder</h3><p style="font-size:33px">¿Cuántos parámetros tiene cada una y qué acierto logra en entrenamiento y en prueba? ¿Desde qué tamaño deja de valer la pena agrandarla?</p></div>
+    </div>
+    <div class="pista" style="margin-top:22px"><b>Pista</b><span><code>crear_red_img</code> recibe la lista de capas, y <code>count_params()</code> dice cuántos parámetros tiene una red. Reúnan los resultados en una tabla antes de comparar.</span></div>
+  </div>
+</section>
+
+<section class="slide a" data-hook="solTam">
+  <div class="wrap">
+    <div class="kicker">Solución · ejercicio 6</div>
+    <h2>De 8 a 128 neuronas mejora mucho; después, casi nada</h2>
+    <div class="g2 grow" style="grid-template-columns:960px 1fr;gap:52px;align-items:start">
+      <div id="szHost"></div>
+      <div>
+        <p class="xs" style="margin-top:8px">Con 8 neuronas la red falla <span data-v="chica">826</span> imágenes; con 128, <span data-v="base">267</span>. Hasta ahí, cada aumento se nota.</p>
+        <p class="xs">La red más grande tiene <span data-v="veces">2,3</span> veces más parámetros y acierta solo <strong><span data-v="dif">20</span> imágenes más</strong> de <span data-v="n">10.000</span>. En entrenamiento ya llega a <span data-v="entG">0,990</span> y en prueba se queda en <span data-v="pruG">0,975</span>: empieza a separarse.</p>
+        <div class="note hitl" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0"><strong>Criterio humano.</strong> Se empieza con una red pequeña y se agranda mientras mejore con datos que no vio. Cuando deja de mejorar, más neuronas solo cuestan tiempo y riesgo de sobreajuste.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide ejercicio">
+  <div class="wrap">
+    <span class="badge">✏️ Ejercicio 7 · en el cuaderno · 8 minutos</span>
+    <h2>Con imágenes, ¿la red acierta más que los modelos del módulo 3?</h2>
+    <div class="ej">
+      <div><h3>El problema</h3><p style="font-size:33px">En la tabla de diabetes, la red empató con la regresión logística y el bosque aleatorio.</p><p style="font-size:33px">Entrenen esos dos modelos con las mismas 60.000 filas de 784 columnas y compárenlos con la red de la sección 7.4.</p></div>
+      <div class="ej-resp"><h3>Para responder</h3><p style="font-size:33px">¿Cuál acierta más en prueba? ¿Cuántas imágenes de 10.000 falla cada uno? ¿Se parece a lo que pasó con la tabla de diabetes?</p></div>
+    </div>
+    <div class="pista" style="margin-top:22px"><b>Pista</b><span>Son los mismos modelos de scikit-learn del módulo 3, y reciben <code>P_ent</code> igual que la red. Comparen por número de errores: con aciertos tan altos, los decimales esconden la diferencia.</span></div>
+  </div>
+</section>
+
+<section class="slide a" data-hook="solComp">
+  <div class="wrap">
+    <div class="kicker">Solución · ejercicio 7</div>
+    <h2>Con imágenes, la red acierta más que los otros dos modelos</h2>
+    <div class="g2 grow" style="grid-template-columns:960px 1fr;gap:52px;align-items:start">
+      <div id="scHost"></div>
+      <div>
+        <p class="xs" style="margin-top:8px">La regresión logística falla <span data-v="log">794</span> imágenes y la red, <strong><span data-v="red">267</span></strong>: la logística es un modelo lineal, y reconocer un dígito depende de combinar muchos píxeles. El bosque aleatorio queda cerca de la red, con <span data-v="bos">310</span>.</p>
+        <p class="xs">En la tabla de diabetes los tres empataban: <span data-v="plog">0,734</span>, <span data-v="pbos">0,755</span> y <span data-v="pred">0,760</span>.</p>
+        <div class="note" style="margin-top:8px;padding:14px 26px"><p class="xs" style="margin:0">Esta red trata cada píxel como una columna suelta. Las redes diseñadas para imágenes, las convolucionales, aprovechan que los píxeles vecinos van juntos y aciertan todavía más.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="wrap">
+    <div class="kicker">Cuándo usar una red neuronal</div>
+    <h2>Cuándo conviene una red, y cuándo no</h2>
+    <div class="bloques c3" style="margin-top:6px">
+      <div class="bloque gris"><h3>Tablas pequeñas o medianas</h3><p>Empiecen con los modelos del módulo 3. Una red bien entrenada suele empatar, y cuesta más ajustarla.</p><p class="muted">Hoy: 768 pacientes y 8 columnas. Los tres modelos empataron.</p></div>
+      <div class="bloque azul"><h3>Muchas filas y relaciones complejas</h3><p>Vale la pena probar una red y compararla con un bosque aleatorio.</p><p class="muted">Lecturas de sensores de un equipo, registros de pozo, historiales de producción.</p></div>
+      <div class="bloque"><h3>Imágenes, señales, audio y texto</h3><p>Es el terreno de las redes: miles de entradas por fila, donde importa la combinación de muchas.</p><p class="muted">Hoy: 784 píxeles por imagen. La red falló menos que los otros dos modelos.</p></div>
+    </div>
+    <div class="note hitl" style="margin-top:22px;padding:18px 30px"><p class="sm" style="margin:0"><strong>Criterio humano.</strong> Una red pide más datos, más tiempo de cómputo y más decisiones: arquitectura, tasa de aprendizaje, épocas. También es más difícil de explicar. Siempre se compara con un modelo simple antes de quedarse con ella.</p></div>
+  </div>
+</section>
+
+<!-- =============================================== CIERRE -->
+<section class="slide">
+  <div class="wrap">
+    <div class="kicker">Cierre</div>
+    <h2>Lo que aprendimos hoy</h2>
+    <div class="g2" style="gap:26px 64px;margin-top:10px;align-items:start">
+      <div class="usos"><span class="n">1</span><div><b>Una neurona calcula una suma ponderada y le aplica una función de activación</b>Las entradas son los valores de las columnas. Los pesos y el sesgo los aprende la red.</div></div>
+      <div class="usos"><span class="n">2</span><div><b>La función de activación aporta la no linealidad</b>Sin ella, una red de cualquier tamaño predice lo mismo que una regresión lineal.</div></div>
+      <div class="usos"><span class="n">3</span><div><b>Un perceptrón multicapa son capas densas de neuronas</b>La capa de salida y la pérdida se eligen según lo que se predice.</div></div>
+      <div class="usos"><span class="n">4</span><div><b>En Keras, una red son cuatro pasos</b>Definir, compilar, entrenar y evaluar, con las entradas estandarizadas.</div></div>
+      <div class="usos"><span class="n">5</span><div><b>Las curvas de error dicen cuándo detenerse</b>Si la validación sube mientras el entrenamiento baja, hay sobreajuste.</div></div>
+      <div class="usos"><span class="n">6</span><div><b>Una imagen entra a la red como una fila de píxeles</b>Se aplana, se escala entre 0 y 1, y la salida tiene una neurona por clase.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="wrap">
+    <div class="kicker">Human in the loop</div>
+    <h2>Lo que calcula la máquina y lo que decide usted</h2>
+    <div class="bloques c2" style="margin-top:6px">
+      <div class="bloque gris"><h3>La máquina</h3><ul class="lista">
+        <li>Escribe el código de Keras y entrena la red.</li>
+        <li>Ajusta miles de pesos para bajar el error de entrenamiento.</li>
+        <li>Entrena aunque la salida o la pérdida no correspondan a la tarea, y entrega un acierto.</li>
+      </ul></div>
+      <div class="bloque"><h3>Ustedes</h3><ul class="lista">
+        <li>Deciden la arquitectura: las entradas, las capas, la salida y la pérdida.</li>
+        <li>Leen las curvas de error y deciden cuándo detener el entrenamiento.</li>
+        <li>Comparan la red con un modelo más simple antes de quedarse con ella.</li>
+      </ul></div>
+    </div>
+    <div class="note" style="margin-top:36px;padding:28px 38px"><p style="margin:0;font-size:40px;line-height:1.4"><strong>Una red neuronal es una herramienta más.</strong> Lo que la distingue de una regresión es la función de activación. Lo que la hace confiable es leer sus curvas y compararla antes de usarla.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="wrap">
+    <div class="kicker">Antes de irse</div>
+    <h2>Encuesta de satisfacción</h2>
+    <div class="g2 grow" style="align-items:center">
+      <div>
+        <p class="lead">Su opinión nos ayuda a mejorar las próximas clases.</p>
+        <p>Escaneen el código con la cámara del celular y respondan la encuesta. Toma un par de minutos.</p>
+      </div>
+      <div style="text-align:center">
+        <img src="encuesta.png" alt="Código QR de la encuesta de satisfacción" style="max-height:680px;border-radius:24px;box-shadow:0 12px 34px rgba(28,20,22,.18)" onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'sm muted',textContent:'Falta la imagen encuesta.png en la carpeta de la clase.'}))">
+      </div>
+    </div>
+  </div>
+</section>

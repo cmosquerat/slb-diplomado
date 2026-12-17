@@ -1,0 +1,28 @@
+{
+  "entradas": [
+    "log_vel_liquido",
+    "log_vel_gas",
+    "angulo",
+    "diametro_cm"
+  ],
+  "umbral": 0.16,
+  "costos_usd": {
+    "tapon_no_avisado": 50000,
+    "falsa_alarma": 5000
+  },
+  "entrenado_con": {
+    "fluidos": "agua y aire",
+    "diametros_cm": [
+      2.5,
+      5.1
+    ],
+    "velocidad_gas": [
+      0.00372,
+      42.9562
+    ],
+    "velocidad_liquido": [
+      0.0011,
+      25.517
+    ]
+  }
+}

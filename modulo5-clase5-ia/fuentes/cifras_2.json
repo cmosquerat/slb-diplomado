@@ -1,0 +1,13 @@
+{
+ "b2_corta_bien": "5",
+ "b2_completa_bien": "10",
+ "b2_pal_corta": "31",
+ "b2_pal_completa": "8",
+ "b2_rompen_corta": "2 a 4",
+ "b2_resisten_blindada": "6",
+ "b2_rompen_blindada": "0",
+ "b2_rompen_completa": "0",
+ "b2_amput_osha": "6",
+ "b2_amput_coinciden": "20",
+ "b2_sal24": "{'hubo_amputacion': False, 'parte_del_cuerpo': 'bazo, cadera y hombro', 'equipo': 'escalera de la torre de perforación'}"
+}

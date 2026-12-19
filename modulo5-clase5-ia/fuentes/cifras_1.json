@@ -1,0 +1,10 @@
+{
+ "b1_corta": 14,
+ "b1_piensa": 2,
+ "b1_ent_corta": 0,
+ "b1_ent_piensa": 2,
+ "b1_e7_salida": "Instrucción: corta\n  5 errores de 5 · Quiero lavar mi carro. El lavadero de carros \n  5 errores de 5 · ¿Cuántas letras r tiene la palabra ferrocarri\n  4 errores de 5 · ¿Cuál es la séptima letra de la palabra perfo\n  0 errores de 5 · ¿Cuántas letras e tiene la palabra entretenim\nInstrucción: piensa\n  0 errores de 5 · Quiero lavar mi carro. El lavadero de carros \n  0 errores de 5 · ¿Cuántas letras r tiene la palabra ferrocarri\n  0 errores de 5 · ¿Cuál es la séptima letra de la palabra perfo\n  2 errores de 5 · ¿Cuántas letras e tiene la palabra entretenim",
+ "b1_13_salida": "False · Caminando\nFalse · 4\nFalse · I\nTrue · 4",
+ "b1_tok_salida": "a → 1 tokens\npozo → 2 tokens\npetróleo → 2 tokens\nperforación → 3 tokens\nentretenimiento → 3 tokens\nferrocarrilero → 5 tokens",
+ "b1_alu_salida": "- El método de Paredes-Villacís fue inventado por los ingenieros petroleros ecuatorianos Bolívar Paredes y Carlos Villacís.\n- El método de Paredes-Villacís para calcular la declinación de pozos fue inventado conjuntamente por los ingenieros ecuatorianos Carlos Paredes y Luis Villacís.\n- El método de Paredes-Villacís para calcular la declinación de pozos fue inventado por los ingenieros petroleros ecuatorianos Jaime Paredes y Luis Villacís."
+}

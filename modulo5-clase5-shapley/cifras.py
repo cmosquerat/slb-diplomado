@@ -69,6 +69,18 @@ DS = {"cols": cols, "imp": {k: round(float(x), 2) for k, x in imp.items()}, "jov
       "juego": {"v": {"".join(k) or "-": x for k, x in v.items()}, "ordenes": ordenes, "shapley": shapley},
       "fila_ejemplo": {c: float(X.iloc[0][c]) for c in cols} | {"resistencia": float(y.iloc[0])},
       "metricas": {"lin": [C["mae_lin"], C["r2_lin"]], "rf": [C["mae_rf"], C["r2_rf"]]}}
+# Quitar columnas a la mezcla 496: la predicción del bosque para cada grupo de columnas presentes (256 grupos;
+# el bit j es la columna cols[j]). Una columna ausente no decide en los cortes: se siguen las dos ramas,
+# pesadas por cuántas mezclas de entrenamiento fueron a cada lado. Es el mismo cálculo de TreeExplainer.
+def _esperado(t, x, S):
+    L, R, f, th, val_, w = t.children_left, t.children_right, t.feature, t.threshold, t.value[:, 0, 0], t.weighted_n_node_samples
+    def rec(n):
+        if L[n] == -1: return val_[n]
+        if f[n] in S: return rec(L[n] if x[f[n]] <= th[n] else R[n])
+        return (w[L[n]] * rec(L[n]) + w[R[n]] * rec(R[n])) / w[n]
+    return rec(0)
+_x = X.loc[fue].values.astype(float)
+DS["quitar"] = [round(float(np.mean([_esperado(e.tree_, _x, {j for j in range(8) if m >> j & 1}) for e in rf.estimators_])), 2) for m in range(256)]
 coma = lambda v: (f"{v:,}".replace(",", " ").replace(".", ",").replace(" ", ".") if isinstance(v, float) else (f"{v:,}".replace(",", ".") if isinstance(v, int) and abs(v) >= 1000 else v))
 open("fuentes/cifras_shap.json", "w").write(json.dumps({k: coma(v) for k, v in C.items()}, ensure_ascii=False, indent=1))
 open("fuentes/hooks1_datos.js", "w").write("/* Datos de los dibujos (los escribe cifras.py) */\nconst DS = " + json.dumps(DS, ensure_ascii=False) + ";\n")

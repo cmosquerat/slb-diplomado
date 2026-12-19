@@ -47,8 +47,27 @@ importancia.sort_values(ascending=False).round(1)''',
 por_edad = pd.DataFrame({"edad": X_prueba["edad"], "aporte": valores[:, "edad"].values})
 por_edad.groupby("edad")["aporte"].mean().round(1)''',
 
-"e5": '''print(mezclas[["aditivo", "agua"]].corr().round(2))                   # ¿se mueven juntos?
-shap.plots.scatter(valores[:, "aditivo"], color=valores[:, "agua"])   # aporte del aditivo, coloreado por el agua''',
+"5": '''# Cargamos la operación diaria de los pozos del campo Volve
+URL5 = "https://raw.githubusercontent.com/cmosquerat/slb-diplomado/main/datos/operacion_pozos_volve.csv"
+pozos = pd.read_csv(URL5)
+# presión en 0: ese día el sensor no midió. Quitamos esas filas
+pozos = pozos[(pozos["p_fondo"] > 0) & (pozos["p_cabeza"] > 0)]
+X5 = pozos[["horas", "p_fondo", "p_cabeza", "t_cabeza", "choke", "dp_choke"]]
+y5 = pozos["oil"]   # el petróleo del día, en Sm³
+X5_entreno, X5_prueba, y5_entreno, y5_prueba = train_test_split(X5, y5, test_size=0.2, random_state=0)
+print("Días con datos:", len(pozos))
+pozos.head()''',
+
+"e5": '''bosque5 = RandomForestRegressor(n_estimators=100, random_state=0)   # 100 árboles: más rápido
+bosque5.fit(X5_entreno, y5_entreno)
+explicador5 = shap.TreeExplainer(bosque5)
+valores5 = explicador5(X5_prueba)                     # tarda unos segundos
+importancia5 = pd.Series(abs(valores5.values).mean(axis=0), index=X5.columns)
+print(importancia5.sort_values(ascending=False).round(0))
+# el día que el F-14 dio poco: se busca por pozo y fecha
+dia = pozos[(pozos["pozo"] == "15/9-F-14") & (pozos["fecha"] == "2011-07-07")]
+print("Real:", round(dia["oil"].iloc[0]), "· Predicción:", round(bosque5.predict(dia[X5.columns])[0]))
+shap.plots.waterfall(explicador5(dia[X5.columns])[0])''',
 
 "e6": '''import gradio as gr
 import matplotlib.pyplot as plt
@@ -223,18 +242,39 @@ y busca dónde deja de subir.
 
     # ================================================================== 5 ===
     md("""
-## 5 · La letra chica
+## 5 · Ahora tú: Shapley con otro conjunto de datos
 
-Shapley explica al modelo, no a la física del concreto. Si dos columnas se mueven juntas en los
-datos, el modelo puede usar cualquiera de las dos y se reparten el crédito. Un aporte grande no
-prueba que esa columna cause el efecto.
+Lo mismo de las mezclas, ahora con pozos de petróleo. Equinor publicó en 2018 los datos del campo
+Volve, en el mar del Norte. Cada fila es un pozo en un día: cómo estaba operando y cuánto petróleo dio.
+
+| Columna | Qué es | Unidad |
+|---|---|---|
+| pozo, fecha | qué pozo y qué día | |
+| horas | horas que el pozo estuvo abierto ese día | h |
+| p_fondo | presión abajo, cerca de la roca que tiene el petróleo | bar |
+| p_cabeza | presión arriba, en la cabeza del pozo | bar |
+| t_cabeza | temperatura del fluido en la cabeza del pozo | °C |
+| choke | cuánto está abierta la válvula que regula el flujo | % |
+| dp_choke | cuánta presión se pierde al pasar por esa válvula | bar |
+| oil | petróleo producido ese día (1 Sm³ ≈ 6,3 barriles) | Sm³ |
+
+Una presión en 0 no es real: ese día el sensor no midió. La celda quita esas filas.
 """)
+    code(BLOQUES["5"])
     ejercicio(5, """
-**¿El aditivo sube la resistencia por sí solo, o es que esas mezclas llevan menos agua?**
+**¿En qué se fija el modelo para predecir el petróleo de un día, y por qué el 7 de julio de 2011
+el pozo F-14 dio tan poco?** Usa un bosque de 100 árboles con `random_state=0`, así tus cifras
+coinciden con las de la lámina.
 """, """
-Mira primero si el aditivo y el agua se mueven juntos en los datos. Luego mira el aporte del
-aditivo pintado según el agua de cada mezcla.
+Es lo mismo que hiciste con las mezclas, con otra tabla. Para el día, busca su fila por pozo y
+fecha y pásasela al explicador como si fuera una mezcla.
 """, BLOQUES["e5"])
+    md("""
+**La letra chica.** Shapley explica al modelo, no al pozo. La temperatura en cabeza pesa mucho,
+pero calentar la cabeza no da más petróleo: el petróleo que sube rápido es el que la calienta.
+Y si dos columnas se mueven juntas, como `p_cabeza` y `dp_choke`, el modelo puede darle el
+crédito a cualquiera de las dos.
+""")
 
     # ================================================================== 6 ===
     md("""

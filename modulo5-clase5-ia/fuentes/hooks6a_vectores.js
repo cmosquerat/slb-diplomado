@@ -23,7 +23,8 @@ function frase6a(g, x, y, texto, comunes, fs) {
 }
 /* Tres cifras en fila: [valor, rótulo] */
 function cifras6a(g, x, y, items, col) {
-  [0, 290, 500].forEach((dx, i) => {
+  items.forEach((it, i) => {
+    const dx = [0, 290, 500][i];
     T(g, x + dx, y, items[i][0], FM(800, 40, col), 'start');
     T(g, x + dx, y + 36, items[i][1], F(500, 24, TENUE), 'start');
   });
@@ -59,7 +60,7 @@ Object.assign(HOOKS, {
     fl(g1, 560, 211, 640, 211, {});
     caja(g1, { x: 650, y: 166, w: 240, h: 92, lineas: ['Gemini'], fs: 34, stroke: AZUL, color: AZUL });
     fl(g1, 900, 211, 960, 211, {});
-    cifras6a(g1, 990, 206, [[fmt(M.tok_todo), 'tokens'], [coma(M.seg_todo) + ' s', 'por pregunta'], [coma(M.usd_todo.toFixed(2)) + ' USD', 'cada 1.000 preguntas']], UDLA);
+    cifras6a(g1, 990, 206, [[fmt(M.tok_todo), 'tokens'], [coma(M.seg_todo) + ' s', 'por pregunta']], UDLA);
     /* paso 2: buscar primero la página que sirve */
     const g2 = paso(svg, 2);
     T(g2, 0, 336, 'Buscar primero la página que sirve', F(800, 30, VERDE), 'start');
@@ -71,7 +72,7 @@ Object.assign(HOOKS, {
     fl(g2, 560, 415, 640, 415, { col: VERDE, id: 'flV' });
     caja(g2, { x: 650, y: 370, w: 240, h: 92, lineas: ['Gemini'], fs: 34, stroke: AZUL, color: AZUL });
     fl(g2, 900, 415, 960, 415, { col: VERDE, id: 'flV' });
-    cifras6a(g2, 990, 410, [[fmt(M.tok_pag), 'tokens'], [coma(M.seg_pag) + ' s', 'por pregunta'], [coma(M.usd_pag.toFixed(2)) + ' USD', 'cada 1.000 preguntas']], VERDE);
+    cifras6a(g2, 990, 410, [[fmt(M.tok_pag), 'tokens'], [coma(M.seg_pag) + ' s', 'por pregunta']], VERDE);
     /* paso 3: el nombre */
     const g3 = paso(svg, 3);
     S('rect', { x: 0, y: 494, width: 1760, height: 64, rx: 14, fill: UDLA }, g3);

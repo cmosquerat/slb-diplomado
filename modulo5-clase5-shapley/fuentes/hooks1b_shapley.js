@@ -180,11 +180,11 @@ Object.assign(HOOKS, {
     const igual = Math.round(v.ABC / 3), solos = v.A + v.B + v.C;
     const caps = slide.querySelectorAll('.caps p');
     caps[0].innerHTML = `Tres contratistas terminan juntos una obra y les pagan <strong>${v.ABC} mil dólares</strong>. ¿Cómo se reparte?`;
-    caps[1].innerHTML = `Lo que ganarían solos o de a dos no es igual. A solo gana ${v.A}; C solo no gana nada, pero con A suben de ${v.A} a ${v.AC}.`;
-    caps[2].innerHTML = `Por partes iguales, ${igual} a cada uno: injusto con A. Según lo que ganan solos, ${v.A} + ${v.B} + ${v.C} = ${solos}: sobra la mitad.`;
+    caps[1].innerHTML = `Cada grupo cobraría distinto sin los demás. C solo no cobra nada.`;
+    caps[2].innerHTML = `¿Partes iguales, ${igual} a cada uno? Injusto con A. ¿Lo que cobran solos? Suma ${solos}: sobra la mitad.`;
   },
 
-  /* Los 6 órdenes de llegada, uno por paso, con lo que aporta cada uno al llegar */
+  /* Los 6 órdenes de llegada: el primero, el segundo y luego los otros cuatro juntos */
   juegoOrdenes(slide) {
     const J = DS.juego, v = J.v, svg = lienzo(slide.querySelector('#joHost'), 1700, 600);
     const xb = 330, esc = 1000 / v.ABC, cx = { A: 1440, B: 1530, C: 1620 };
@@ -192,8 +192,8 @@ Object.assign(HOOKS, {
     T(svg, xb, 30, 'Lo que suma cada uno al llegar (mil USD)', F(600, 24, TENUE), 'start');
     Object.entries(cx).forEach(([p, x]) => ficha(svg, x, 22, 22, p, 26));
     J.ordenes.forEach((o, i) => {
-      const y = 56 + i * 88, g = S('g', i ? { class: 'st' + i } : {}, svg);
-      S('rect', { x: 0, y: y - 6, width: 1700, height: 80, rx: 10, fill: '#FBF1F4', class: 'solo' + i }, svg).parentNode.insertBefore(svg.lastChild, svg.children[0]);
+      const y = 56 + i * 88, g = S('g', i ? { class: 'st' + Math.min(i, 2) } : {}, svg);
+      if (i < 2) S('rect', { x: 0, y: y - 6, width: 1700, height: 80, rx: 10, fill: '#FBF1F4', class: 'solo' + i }, svg).parentNode.insertBefore(svg.lastChild, svg.children[0]);
       o.orden.split('').forEach((p, j) => { ficha(g, 40 + j * 96, y + 34, 26, p, 30); if (j < 2) T(g, 88 + j * 96, y + 44, '→', F(700, 30, TENUE)); });
       let x = xb;
       o.orden.split('').forEach(p => {
@@ -204,11 +204,10 @@ Object.assign(HOOKS, {
       Object.entries(cx).forEach(([p, xx]) => T(g, xx, y + 46, String(o.aporte[p]), FM(700, 32, JUG[p])));
     });
     const caps = slide.querySelectorAll('.caps p'), o0 = J.ordenes[0], a0 = o0.aporte, L = o0.orden.split('');
-    caps[0].innerHTML = `${L[0]} llega primero y solo gana ${v[L[0]]}. Llega ${L[1]}: juntos ${v[L[0] + L[1]]}, así que ${L[1]} suma ${a0[L[1]]}. Llega ${L[2]}: los tres ${v.ABC}, ${L[2]} suma ${a0[L[2]]}.`;
-    J.ordenes.slice(1).forEach((o, i) => {
-      const t = o.orden.split('').map(p => `${p} suma ${o.aporte[p]}`).join(', ');
-      caps[i + 1].innerHTML = `Orden ${o.orden.split('').join(', ')}: ${t}.` + (i === 0 ? ' El mismo contratista aporta distinto según cuándo llega.' : i === 4 ? ` Son los 6 órdenes posibles. En cada uno, los aportes suman ${v.ABC}.` : '');
-    });
+    caps[0].innerHTML = `${L[0]} llega primero y cobra ${v[L[0]]}. Con ${L[1]} cobran ${v[L[0] + L[1]]}: ${L[1]} suma ${a0[L[1]]}. Con ${L[2]}, ${v.ABC}: ${L[2]} suma ${a0[L[2]]}.`;
+    const o1 = J.ordenes[1];
+    caps[1].innerHTML = `Otro orden: ${o1.orden.split('').map(p => `${p} suma ${o1.aporte[p]}`).join(', ')}. Cada uno aporta distinto según cuándo llega.`;
+    caps[2].innerHTML = `Los 6 órdenes posibles. En cada uno, los aportes suman ${v.ABC}.`;
   },
 
   /* El promedio de los 6 aportes de cada uno: el valor de Shapley */
